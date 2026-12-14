@@ -11,6 +11,11 @@
         'two_factor_totp_confirmed' => ['App 2FA vinculada', 'tg-pill-primary'],
         'two_factor_totp_disabled' => ['App 2FA desvinculada', 'tg-pill-warning'],
         'rgpd_consent_recorded' => ['Privacidad aceptada', 'tg-pill-success'],
+        'user_calendar_reset' => ['Calendario personal vaciado', 'tg-pill-warning'],
+        'admin_reset_user_shifts' => ['Admin vació turnos de usuario', 'tg-pill-warning'],
+        'admin_reset_all_shifts' => ['Admin vació todos los turnos', 'tg-pill-danger'],
+        'admin_reset_operational' => ['Reseteo operativo del sistema', 'tg-pill-danger'],
+        'admin_reset_factory' => ['Reseteo de fábrica completo', 'tg-pill-danger'],
     ];
 
     $moduleLabels = [

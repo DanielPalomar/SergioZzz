@@ -37,6 +37,12 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        // Evita que navegadores o proxies cacheen datos privados tras cerrar sesión
+        if ($request->user() !== null && ! $response->headers->has('Content-Disposition')) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
         return $response;
     }
 }

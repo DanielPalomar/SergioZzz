@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
@@ -61,7 +62,7 @@ class UserManagementController extends Controller
             'role' => ['required', Rule::in(UserRole::values())],
             'is_active' => ['required', 'boolean'],
             'two_factor_email_enabled' => ['nullable', 'boolean'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', PasswordRule::defaults(), 'confirmed'],
         ]);
 
         DB::transaction(function () use ($validated): void {
@@ -100,7 +101,7 @@ class UserManagementController extends Controller
             'role' => ['required', Rule::in(UserRole::values())],
             'is_active' => ['required', 'boolean'],
             'two_factor_email_enabled' => ['nullable', 'boolean'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', PasswordRule::defaults(), 'confirmed'],
         ]);
 
         if ($user->hasRole(UserRole::ADMIN->value)) {

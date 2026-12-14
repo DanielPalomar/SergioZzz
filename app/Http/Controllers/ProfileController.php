@@ -17,8 +17,13 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
+        /** @var User $user */
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'ownShiftsCount' => $user->shifts()->count(),
+            'availableYears' => range(now()->year + 1, max(2023, now()->year - 5)),
         ]);
     }
 
@@ -140,6 +145,39 @@ class ProfileController extends Controller
         }, $filename, [
             'Content-Type' => 'application/json; charset=UTF-8',
         ]);
+    }
+
+    public function resetOwnCalendar(Request $request): RedirectResponse
+    {
+        $validated = $request->validateWithBag('calendarReset', [
+            'scope' => ['required', 'in:all,year'],
+            'year' => ['nullable', 'integer', 'min:2020', 'max:2100', 'required_if:scope,year'],
+            'password' => ['required', 'current_password'],
+            'confirmation' => ['required', 'string', 'in:RESETEAR'],
+        ], [
+            'confirmation.in' => 'Escribe exactamente RESETEAR para confirmar que quieres vaciar tu calendario.',
+            'password.current_password' => 'La contraseña actual no es correcta.',
+            'year.required_if' => 'Indica el año que deseas vaciar.',
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $query = $user->shifts();
+
+        if ($validated['scope'] === 'year') {
+            $year = (int) $validated['year'];
+            $query->whereBetween('date', ["{$year}-01-01", "{$year}-12-31"]);
+            $deleted = $query->delete();
+            $message = "Tu calendario de {$year} se ha vaciado ({$deleted} turno(s) eliminados).";
+        } else {
+            $deleted = $query->delete();
+            $message = "Tu calendario completo se ha vaciado ({$deleted} turno(s) eliminados).";
+        }
+
+        AccessLog::record($request, 'user_calendar_reset', $user->id);
+
+        return Redirect::route('profile.edit')->with('status', $message);
     }
 
     public function destroy(Request $request): RedirectResponse

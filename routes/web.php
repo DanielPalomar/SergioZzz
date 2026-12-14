@@ -4,6 +4,8 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SystemResetController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,22 +23,40 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/calendario/turnos', [CalendarController::class, 'upsert'])->name('calendar.shifts.upsert');
     Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])->name('calendar.shifts.destroy');
 
+    // Informes personales (mensual, anual y turnos cambiados + PDF/Excel)
+    Route::get('/informes', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/informes/mensual/pdf', [ReportController::class, 'monthlyPdf'])->name('reports.monthly.pdf');
+    Route::get('/informes/mensual/excel', [ReportController::class, 'monthlyExcel'])->name('reports.monthly.excel');
+    Route::get('/informes/anual/pdf', [ReportController::class, 'annualPdf'])->name('reports.annual.pdf');
+    Route::get('/informes/anual/excel', [ReportController::class, 'annualExcel'])->name('reports.annual.excel');
+    Route::get('/informes/cambios/pdf', [ReportController::class, 'swapsPdf'])->name('reports.swaps.pdf');
+    Route::get('/informes/cambios/excel', [ReportController::class, 'swapsExcel'])->name('reports.swaps.excel');
+
     // Alias /dashboard -> /calendario
     Route::get('/dashboard', fn () => redirect()->route('calendar.index'))->name('dashboard');
 
     // Perfil, 2FA (correo y app autenticadora) y derechos RGPD
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/perfil/2fa-email', [ProfileController::class, 'toggleEmailTwoFactor'])->name('profile.two-factor-email.toggle');
+    Route::post('/perfil/2fa-email', [ProfileController::class, 'toggleEmailTwoFactor'])
+        ->middleware('throttle:6,1')
+        ->name('profile.two-factor-email.toggle');
     Route::post('/perfil/2fa-app/iniciar', [ProfileController::class, 'twoFactorStart'])
-        ->middleware('password.confirm')
+        ->middleware(['password.confirm', 'throttle:6,1'])
         ->name('profile.two-factor-start');
     Route::get('/perfil/2fa-app/configurar', [ProfileController::class, 'twoFactorSetup'])
         ->middleware('password.confirm')
         ->name('profile.two-factor-setup');
     Route::post('/perfil/rgpd/aceptar', [ProfileController::class, 'acceptRgpd'])->name('profile.rgpd.accept');
-    Route::get('/perfil/exportar-datos', [ProfileController::class, 'exportPersonalData'])->name('profile.export-data');
-    Route::delete('/perfil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/perfil/exportar-datos', [ProfileController::class, 'exportPersonalData'])
+        ->middleware('throttle:10,1')
+        ->name('profile.export-data');
+    Route::post('/perfil/calendario/resetear', [ProfileController::class, 'resetOwnCalendar'])
+        ->middleware('throttle:5,1')
+        ->name('profile.calendar.reset');
+    Route::delete('/perfil', [ProfileController::class, 'destroy'])
+        ->middleware('throttle:5,1')
+        ->name('profile.destroy');
 
     // Administración (solo rol admin)
     Route::middleware('role:admin')->group(function (): void {
@@ -45,16 +65,32 @@ Route::middleware('auth')->group(function (): void {
             ->names('users')
             ->except('show');
         Route::post('/usuarios/{user}/anonimizar', [UserManagementController::class, 'anonymize'])
+            ->middleware('throttle:10,1')
             ->name('users.anonymize');
 
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
-        Route::post('/backups', [BackupController::class, 'create'])->name('backups.create');
-        Route::get('/backups/exportar-total', [BackupController::class, 'exportFullJson'])->name('backups.export-full');
-        Route::get('/backups/exportar-usuario/{user}', [BackupController::class, 'exportUserJson'])->name('backups.export-user');
-        Route::post('/backups/restaurar', [BackupController::class, 'restoreJson'])->name('backups.restore');
-        Route::get('/backups/{backup}/descargar', [BackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups', [BackupController::class, 'create'])
+            ->middleware('throttle:5,1')
+            ->name('backups.create');
+        Route::get('/backups/exportar-total', [BackupController::class, 'exportFullJson'])
+            ->middleware('throttle:10,1')
+            ->name('backups.export-full');
+        Route::get('/backups/exportar-usuario/{user}', [BackupController::class, 'exportUserJson'])
+            ->middleware('throttle:15,1')
+            ->name('backups.export-user');
+        Route::post('/backups/restaurar', [BackupController::class, 'restoreJson'])
+            ->middleware('throttle:5,1')
+            ->name('backups.restore');
+        Route::get('/backups/{backup}/descargar', [BackupController::class, 'download'])
+            ->middleware('throttle:10,1')
+            ->name('backups.download');
 
         Route::get('/auditoria', [AuditController::class, 'index'])->name('audit.index');
+
+        Route::get('/sistema/reseteo', [SystemResetController::class, 'index'])->name('system.reset.index');
+        Route::post('/sistema/reseteo', [SystemResetController::class, 'reset'])
+            ->middleware('throttle:5,1')
+            ->name('system.reset.execute');
     });
 });
 

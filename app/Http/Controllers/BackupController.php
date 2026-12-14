@@ -155,7 +155,13 @@ class BackupController extends Controller
 
         if (! is_array($decoded) || ($decoded['schema'] ?? null) !== 'turnoges-backup-v1' || ! isset($decoded['users']) || ! is_array($decoded['users'])) {
             return redirect()->route('backups.index')->withErrors([
-                'backup' => 'El archivo no corresponde a un backup válido de Turnoges (esquema turnoges-backup-v1).',
+                'backup' => 'El archivo no corresponde a un backup válido de Turnoges.',
+            ]);
+        }
+
+        if (count($decoded['users']) > 500) {
+            return redirect()->route('backups.index')->withErrors([
+                'backup' => 'El archivo supera el límite máximo permitido de usuarios por restauración (500).',
             ]);
         }
 
@@ -166,16 +172,21 @@ class BackupController extends Controller
         try {
             DB::transaction(function () use ($decoded, $replaceExisting, &$restoredUsers, &$restoredShifts): void {
                 foreach ($decoded['users'] as $userData) {
-                    if (empty($userData['email']) || empty($userData['name'])) {
+                    if (! is_array($userData) || empty($userData['email']) || empty($userData['name'])) {
                         continue;
                     }
 
                     $email = strtolower(trim((string) $userData['email']));
+                    if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        continue;
+                    }
+
+                    $safeName = mb_substr(trim((string) $userData['name']), 0, 255);
                     $user = User::query()->where('email', $email)->first();
 
                     if (! $user) {
                         $user = User::create([
-                            'name' => (string) $userData['name'],
+                            'name' => $safeName,
                             'email' => $email,
                             'password' => Hash::make(Str::password(24)),
                             'is_active' => (bool) ($userData['is_active'] ?? true),
@@ -195,7 +206,13 @@ class BackupController extends Controller
                         $user->shifts()->delete();
                     }
 
-                    foreach ($userData['shifts'] ?? [] as $shiftData) {
+                    $shiftsList = is_array($userData['shifts'] ?? null) ? array_slice($userData['shifts'], 0, 5000) : [];
+
+                    foreach ($shiftsList as $shiftData) {
+                        if (! is_array($shiftData)) {
+                            continue;
+                        }
+
                         $typeValue = (string) ($shiftData['shift_type'] ?? '');
                         $date = (string) ($shiftData['date'] ?? '');
 
@@ -204,6 +221,19 @@ class BackupController extends Controller
                         }
 
                         $shiftType = ShiftType::from($typeValue);
+                        $hours = isset($shiftData['hours']) && is_numeric($shiftData['hours'])
+                            ? max(0.0, min(24.0, (float) $shiftData['hours']))
+                            : $shiftType->defaultHours();
+
+                        $swapOrig = isset($shiftData['swap_original_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $shiftData['swap_original_date'])
+                            ? (string) $shiftData['swap_original_date']
+                            : null;
+                        $swapRet = isset($shiftData['swap_return_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $shiftData['swap_return_date'])
+                            ? (string) $shiftData['swap_return_date']
+                            : null;
+                        $swapDir = in_array($shiftData['swap_direction'] ?? null, ['owed_to_me', 'i_owe', 'settled'], true)
+                            ? $shiftData['swap_direction']
+                            : null;
 
                         Shift::updateOrCreate(
                             [
@@ -212,14 +242,14 @@ class BackupController extends Controller
                             ],
                             [
                                 'shift_type' => $shiftType,
-                                'hours' => isset($shiftData['hours']) ? (float) $shiftData['hours'] : $shiftType->defaultHours(),
+                                'hours' => $hours,
                                 'is_swap' => (bool) ($shiftData['is_swap'] ?? false),
-                                'swap_partner_name' => $shiftData['swap_partner_name'] ?? null,
-                                'swap_original_date' => $shiftData['swap_original_date'] ?? null,
-                                'swap_return_date' => $shiftData['swap_return_date'] ?? null,
-                                'swap_direction' => $shiftData['swap_direction'] ?? null,
+                                'swap_partner_name' => isset($shiftData['swap_partner_name']) ? mb_substr((string) $shiftData['swap_partner_name'], 0, 120) : null,
+                                'swap_original_date' => $swapOrig,
+                                'swap_return_date' => $swapRet,
+                                'swap_direction' => $swapDir,
                                 'swap_settled' => (bool) ($shiftData['swap_settled'] ?? false),
-                                'notes' => $shiftData['notes'] ?? null,
+                                'notes' => isset($shiftData['notes']) ? mb_substr((string) $shiftData['notes'], 0, 1000) : null,
                             ]
                         );
                         $restoredShifts++;
