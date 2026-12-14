@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Paleta Corporativa Turnoges */
+    --tg-base: #1F2A44;
+    --tg-base-light: #2D3B5E;
+    --tg-manana: #F5A623;
+    --tg-tarde: #2F80ED;
+    --tg-noche: #E07A5F;
+    --tg-libre-cambio: #2E9E5B;
+    --tg-vacaciones: #F06292;
+    --tg-tarde-noche: #111111;
+    --tg-manana-tarde: #8E44AD;
+    --tg-noche-manana: #7B1E3A;
+
+    --tg-bg: #F4F6FA;
+    --tg-surface: #FFFFFF;
+    --tg-border: #E2E8F0;
+    --tg-muted: #64748B;
+
+    --bs-primary: #2F80ED;
+    --bs-primary-rgb: 47, 128, 237;
+    --bs-dark: #1F2A44;
+    --bs-dark-rgb: 31, 42, 68;
+    --bs-success: #2E9E5B;
+    --bs-success-rgb: 46, 158, 91;
+    --bs-body-bg: #F4F6FA;
+    --bs-body-color: #1F2A44;
+    --bs-border-color: #E2E8F0;
+    --bs-font-sans-serif: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--tg-bg);
+    color: var(--tg-base);
+    font-family: var(--bs-font-sans-serif);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* Navbar corporativa Turnoges */
+.navbar-turnoges {
+    background-color: var(--tg-base) !important;
+    border-bottom: 3px solid var(--tg-manana);
+}
+
+.navbar-turnoges .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-turnoges .nav-link:hover,
+.navbar-turnoges .nav-link.active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Tarjetas */
+.card {
+    border: 1px solid var(--tg-border);
+    border-radius: 0.85rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: #2F80ED;
+    --bs-btn-border-color: #2F80ED;
+    --bs-btn-hover-bg: #1F6FD9;
+    --bs-btn-hover-border-color: #1F6FD9;
+}
+
+.btn-dark {
+    --bs-btn-bg: #1F2A44;
+    --bs-btn-border-color: #1F2A44;
+    --bs-btn-hover-bg: #2D3B5E;
+    --bs-btn-hover-border-color: #2D3B5E;
+}
+
+/* Calendario mensual Turnoges (inspirado en MyDuty + TicketW) */
+.tg-calendar-weekdays,
+.tg-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.tg-day-card {
+    min-height: 98px;
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    width: 100%;
+}
+
+.tg-day-card:hover {
+    border-color: var(--tg-tarde);
+    box-shadow: 0 4px 12px rgba(31, 42, 68, 0.08);
+    transform: translateY(-1px);
+}
+
+.tg-day-card.is-other-month {
+    background-color: #F8FAFC;
+    opacity: 0.55;
+}
+
+.tg-day-card.is-today {
+    border: 2px solid var(--tg-tarde);
+    background-color: #F0F7FF;
+}
+
+.tg-shift-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.32rem 0.55rem;
+    border-radius: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    width: 100%;
+}
+
+.tg-shift-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+@media (max-width: 767.98px) {
+    .tg-calendar-weekdays,
+    .tg-calendar-grid {
+        gap: 0.25rem;
+    }
+
+    .tg-day-card {
+        min-height: 68px;
+        padding: 0.3rem;
+        border-radius: 0.55rem;
+    }
+
+    .tg-shift-pill {
+        padding: 0.2rem 0.3rem;
+        font-size: 0.7rem;
+        justify-content: center;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="month"],
+    select,
+    textarea,
+    .form-control,
+    .form-select {
+        font-size: 16px !important;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
