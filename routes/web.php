@@ -21,6 +21,8 @@ Route::middleware('auth')->group(function (): void {
     // Calendario personal (cada usuario ve únicamente sus propios turnos)
     Route::get('/calendario', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('/calendario/turnos', [CalendarController::class, 'upsert'])->name('calendar.shifts.upsert');
+    Route::post('/calendario/turnos/{shift}/saldar', [CalendarController::class, 'settleSwap'])
+        ->name('calendar.shifts.settle');
     Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])->name('calendar.shifts.destroy');
 
     // Informes personales (mensual, anual y turnos cambiados + PDF/Excel)

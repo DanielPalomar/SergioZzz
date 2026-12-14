@@ -3,6 +3,7 @@
 :root {
     /* Paleta Corporativa Oficial Turnoges (corporativo.pdf) */
     --tg-base: #1F2A44;
+    --tg-base-deep: #131B2E;
     --tg-base-soft: #2C3A5C;
     --tg-manana: #F5A623;
     --tg-tarde: #2F80ED;
@@ -13,86 +14,269 @@
     --tg-manana-tarde: #8E44AD;
     --tg-noche-manana: #7B1E3A;
 
-    --tg-bg: #F7F8FB;
+    /* Tokens Modo Claro */
+    --tg-bg: #F3F5FA;
     --tg-surface: #FFFFFF;
-    --tg-surface-subtle: #F1F4F9;
-    --tg-border: rgba(31, 42, 68, 0.08);
-    --tg-border-strong: rgba(31, 42, 68, 0.14);
+    --tg-surface-elevated: #FFFFFF;
+    --tg-surface-subtle: #EDF1F7;
+    --tg-surface-hover: #E4EAF3;
+    --tg-text: #1F2A44;
     --tg-muted: #64748B;
-    --tg-shadow-sm: 0 2px 10px rgba(31, 42, 68, 0.04);
-    --tg-shadow-md: 0 10px 30px rgba(31, 42, 68, 0.07);
+    --tg-border: rgba(31, 42, 68, 0.08);
+    --tg-border-strong: rgba(31, 42, 68, 0.15);
+    --tg-nav-bg: rgba(255, 255, 255, 0.88);
+    --tg-shadow-sm: 0 2px 12px rgba(31, 42, 68, 0.045);
+    --tg-shadow-md: 0 14px 36px rgba(31, 42, 68, 0.08);
+    --tg-day-empty-bg: #F8FAFD;
+    --tg-day-empty-hover: #EEF3FA;
+    --tg-selected-ring: #1F2A44;
+    --tg-nav-active-bg: #1F2A44;
+    --tg-nav-active-text: #FFFFFF;
 
+    /* Overrides Bootstrap 5 */
     --bs-primary: #2F80ED;
     --bs-primary-rgb: 47, 128, 237;
     --bs-dark: #1F2A44;
     --bs-dark-rgb: 31, 42, 68;
     --bs-success: #2E9E5B;
     --bs-success-rgb: 46, 158, 91;
-    --bs-body-bg: #F7F8FB;
-    --bs-body-color: #1F2A44;
-    --bs-border-color: rgba(31, 42, 68, 0.09);
+    --bs-body-bg: var(--tg-bg);
+    --bs-body-color: var(--tg-text);
+    --bs-secondary-color: var(--tg-muted);
+    --bs-border-color: var(--tg-border);
+    --bs-card-bg: var(--tg-surface);
+    --bs-tertiary-bg: var(--tg-surface-subtle);
     --bs-font-sans-serif: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   MODO OSCURO (construido sobre el azul corporativo #1F2A44 de Turnoges)
+   ========================================================================== */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --tg-bg: #0E1525;
+    --tg-surface: #172036;
+    --tg-surface-elevated: #1F2A44;
+    --tg-surface-subtle: #1F2A44;
+    --tg-surface-hover: #283656;
+    --tg-text: #F1F5F9;
+    --tg-muted: #94A3B8;
+    --tg-border: rgba(255, 255, 255, 0.08);
+    --tg-border-strong: rgba(255, 255, 255, 0.16);
+    --tg-nav-bg: rgba(18, 26, 44, 0.88);
+    --tg-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+    --tg-shadow-md: 0 18px 42px rgba(0, 0, 0, 0.42);
+    --tg-day-empty-bg: #1C2740;
+    --tg-day-empty-hover: #243252;
+    --tg-selected-ring: #FFFFFF;
+    --tg-nav-active-bg: #2F80ED;
+    --tg-nav-active-text: #FFFFFF;
+
+    --bs-body-bg: var(--tg-bg);
+    --bs-body-color: var(--tg-text);
+    --bs-secondary-color: var(--tg-muted);
+    --bs-border-color: var(--tg-border);
+    --bs-card-bg: var(--tg-surface);
+    --bs-tertiary-bg: var(--tg-surface-subtle);
+    --bs-light-rgb: 31, 42, 68;
+    --bs-white-rgb: 23, 32, 54;
 }
 
 body {
     background-color: var(--tg-bg);
-    color: var(--tg-base);
+    color: var(--tg-text);
     font-family: var(--bs-font-sans-serif);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.008em;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Fondo suave para pantallas de acceso */
-.tg-guest-bg {
-    background:
-        radial-gradient(circle at 12% 14%, rgba(245, 166, 35, 0.10) 0%, transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(47, 128, 237, 0.10) 0%, transparent 40%),
-        radial-gradient(circle at 75% 88%, rgba(224, 122, 95, 0.08) 0%, transparent 38%),
-        var(--tg-bg);
+/* Adaptación limpia de utilidades Bootstrap en modo oscuro */
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .card-footer.bg-white {
+    background-color: var(--tg-surface) !important;
 }
 
-.tg-auth-card {
-    background: var(--tg-surface);
-    border: 1px solid var(--tg-border);
-    border-radius: 1.35rem;
-    box-shadow: var(--tg-shadow-md);
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .table-light {
+    background-color: var(--tg-surface-subtle) !important;
+    color: var(--tg-text) !important;
 }
 
-/* Barra superior minimalista y ligera */
+[data-theme="dark"] .text-dark {
+    color: var(--tg-text) !important;
+}
+
+[data-theme="dark"] .text-secondary,
+[data-theme="dark"] .text-muted {
+    color: var(--tg-muted) !important;
+}
+
+[data-theme="dark"] .link-secondary {
+    color: var(--tg-muted) !important;
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="dark"] .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+[data-theme="dark"] .btn-dark {
+    --bs-btn-bg: #2F80ED;
+    --bs-btn-border-color: #2F80ED;
+    --bs-btn-hover-bg: #256FD1;
+    --bs-btn-hover-border-color: #256FD1;
+    --bs-btn-color: #FFFFFF;
+}
+
+[data-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: #E2E8F0;
+    --bs-btn-border-color: rgba(255, 255, 255, 0.22);
+    --bs-btn-hover-bg: rgba(255, 255, 255, 0.12);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.32);
+    --bs-btn-hover-color: #FFFFFF;
+}
+
+[data-theme="dark"] .modal-content {
+    background-color: var(--tg-surface);
+    color: var(--tg-text);
+    border: 1px solid var(--tg-border-strong);
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background-color: var(--tg-surface-elevated);
+    border-color: var(--tg-border-strong);
+}
+
+[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--tg-text);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+    --bs-table-hover-color: var(--tg-text);
+    --bs-table-border-color: var(--tg-border);
+}
+
+[data-theme="dark"] .table thead th {
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--tg-muted);
+}
+
+[data-theme="dark"] .table tfoot td {
+    background-color: var(--tg-surface-subtle) !important;
+    color: var(--tg-text) !important;
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: var(--tg-bg);
+    color: var(--tg-text);
+    border-color: var(--tg-border-strong);
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: #64748B;
+}
+
+[data-theme="dark"] .form-check-input {
+    background-color: var(--tg-surface-subtle);
+    border-color: var(--tg-border-strong);
+}
+
+[data-theme="dark"] .form-check-input:checked {
+    background-color: #2F80ED;
+    border-color: #2F80ED;
+}
+
+[data-theme="dark"] .alert-success {
+    background-color: rgba(46, 158, 91, 0.16);
+    color: #86EFAC;
+    border-color: rgba(46, 158, 91, 0.35);
+}
+
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(220, 38, 38, 0.16);
+    color: #FCA5A5;
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+/* ==========================================================================
+   NAVEGACIÓN SUPERIOR Y BOTÓN CLARO / OSCURO
+   ========================================================================== */
 .navbar-turnoges {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--tg-nav-bg) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--tg-border);
 }
 
 .navbar-turnoges .navbar-brand {
-    color: var(--tg-base) !important;
-    letter-spacing: -0.025em;
+    color: var(--tg-text) !important;
+    letter-spacing: -0.03em;
 }
 
 .navbar-turnoges .nav-link {
     color: var(--tg-muted);
     font-weight: 500;
-    font-size: 0.92rem;
+    font-size: 0.89rem;
     border-radius: 999px;
-    padding: 0.42rem 0.95rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    padding: 0.44rem 0.92rem;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .navbar-turnoges .nav-link:hover {
-    color: var(--tg-base);
+    color: var(--tg-text);
     background-color: var(--tg-surface-subtle);
 }
 
 .navbar-turnoges .nav-link.active {
-    color: var(--tg-base);
-    background-color: rgba(31, 42, 68, 0.08);
+    color: var(--tg-nav-active-text) !important;
+    background-color: var(--tg-nav-active-bg);
     font-weight: 600;
+    box-shadow: 0 4px 12px rgba(31, 42, 68, 0.16);
 }
 
-/* Avatar circular con iniciales */
+.tg-nav-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    opacity: 0.82;
+}
+
+.navbar-turnoges .nav-link.active .tg-nav-icon {
+    opacity: 1;
+}
+
+.tg-theme-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--tg-border-strong);
+    background: var(--tg-surface-subtle);
+    color: var(--tg-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    flex-shrink: 0;
+}
+
+.tg-theme-btn:hover {
+    background: var(--tg-surface-hover);
+    transform: rotate(12deg);
+}
+
+.tg-theme-icon-sun { display: none; }
+.tg-theme-icon-moon { display: inline-flex; }
+[data-theme="dark"] .tg-theme-icon-sun { display: inline-flex; color: #F5A623; }
+[data-theme="dark"] .tg-theme-icon-moon { display: none; }
+
+/* Avatar */
 .tg-avatar {
     width: 32px;
     height: 32px;
@@ -102,83 +286,26 @@ body {
     justify-content: center;
     font-size: 0.78rem;
     font-weight: 700;
-    background: var(--tg-base);
+    background: linear-gradient(135deg, var(--tg-base) 0%, var(--tg-tarde) 100%);
     color: #FFFFFF;
     flex-shrink: 0;
 }
 
 .tg-avatar-lg {
-    width: 52px;
-    height: 52px;
-    font-size: 1.15rem;
+    width: 54px;
+    height: 54px;
+    font-size: 1.2rem;
 }
 
-/* Tarjetas minimalistas */
+/* ==========================================================================
+   TARJETAS, BOTONES, FORMULARIOS E INSIGNIAS
+   ========================================================================== */
 .card,
 .tg-card {
     background: var(--tg-surface);
     border: 1px solid var(--tg-border);
-    border-radius: 1.15rem;
+    border-radius: 1.3rem;
     box-shadow: var(--tg-shadow-sm);
-    transition: box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.card:hover {
-    border-color: rgba(31, 42, 68, 0.11);
-}
-
-.tg-nav-icon {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    opacity: 0.78;
-}
-
-.navbar-turnoges .nav-link.active .tg-nav-icon,
-.navbar-turnoges .nav-link:hover .tg-nav-icon {
-    opacity: 1;
-}
-
-/* Barra inferior móvil estilo app nativa (MyDuty) */
-.tg-mobile-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 1020;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--tg-border);
-    padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -4px 20px rgba(31, 42, 68, 0.06);
-}
-
-.tg-mobile-nav-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.18rem;
-    text-decoration: none;
-    color: var(--tg-muted);
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 0.3rem 0.5rem;
-    border-radius: 0.75rem;
-    flex: 1;
-    transition: color 0.14s ease, background-color 0.14s ease;
-}
-
-.tg-mobile-nav-link.active {
-    color: var(--tg-base);
-    background: rgba(31, 42, 68, 0.07);
-}
-
-@media (max-width: 767.98px) {
-    body.has-mobile-nav {
-        padding-bottom: 72px;
-    }
 }
 
 .card-header {
@@ -186,38 +313,36 @@ body {
     border-bottom: 1px solid var(--tg-border);
 }
 
-/* Formularios cómodos y suaves */
 .form-control,
 .form-select {
-    border-radius: 0.72rem;
+    border-radius: 0.85rem;
     border: 1px solid var(--tg-border-strong);
-    padding: 0.56rem 0.85rem;
-    background-color: #FFFFFF;
-    color: var(--tg-base);
+    padding: 0.58rem 0.88rem;
+    background-color: var(--tg-surface);
+    color: var(--tg-text);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .form-control-sm,
 .form-select-sm {
-    border-radius: 0.6rem;
-    padding: 0.4rem 0.7rem;
+    border-radius: 0.7rem;
+    padding: 0.42rem 0.72rem;
 }
 
 .form-control:focus,
 .form-select:focus {
     border-color: var(--tg-tarde);
-    box-shadow: 0 0 0 0.22rem rgba(47, 128, 237, 0.14);
+    box-shadow: 0 0 0 0.22rem rgba(47, 128, 237, 0.18);
 }
 
-/* Botones suaves */
 .btn {
-    border-radius: 0.72rem;
+    border-radius: 0.85rem;
     font-weight: 600;
     transition: all 0.15s ease;
 }
 
 .btn-sm {
-    border-radius: 0.6rem;
+    border-radius: 0.7rem;
 }
 
 .btn-pill {
@@ -240,385 +365,570 @@ body {
 
 .btn-soft {
     background: var(--tg-surface-subtle);
-    color: var(--tg-base);
+    color: var(--tg-text);
     border: 1px solid transparent;
 }
 
 .btn-soft:hover {
-    background: #E5EBF4;
-    color: var(--tg-base);
+    background: var(--tg-surface-hover);
+    color: var(--tg-text);
 }
 
-/* Insignias suaves */
 .tg-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.28rem 0.7rem;
+    padding: 0.3rem 0.78rem;
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 600;
     background: var(--tg-surface-subtle);
-    color: var(--tg-base);
+    color: var(--tg-text);
 }
 
 .tg-pill-success {
-    background: rgba(46, 158, 91, 0.12);
-    color: #1D7A43;
+    background: rgba(46, 158, 91, 0.15);
+    color: #2E9E5B;
 }
 
 .tg-pill-warning {
-    background: rgba(245, 166, 35, 0.18);
-    color: #9A5B00;
+    background: rgba(245, 166, 35, 0.20);
+    color: #D98600;
+}
+
+[data-theme="dark"] .tg-pill-warning {
+    color: #FCD34D;
 }
 
 .tg-pill-danger {
-    background: rgba(220, 38, 38, 0.10);
-    color: #B91C1C;
+    background: rgba(220, 38, 38, 0.14);
+    color: #DC2626;
+}
+
+[data-theme="dark"] .tg-pill-danger {
+    color: #FCA5A5;
 }
 
 .tg-pill-primary {
-    background: rgba(47, 128, 237, 0.12);
-    color: #1D64C8;
+    background: rgba(47, 128, 237, 0.16);
+    color: #2F80ED;
 }
 
-/* Cabecera de página limpia */
+[data-theme="dark"] .tg-pill-primary {
+    color: #7DB4FF;
+}
+
 .tg-page-head {
-    padding: 0.35rem 0 1.25rem;
-}
-
-/* Cabecera del calendario: minimalista con acento Turnoges */
-.tg-calendar-top {
-    background: var(--tg-surface);
-    border: 1px solid var(--tg-border);
-    border-radius: 1.2rem;
-    padding: 1.15rem 1.35rem;
-    box-shadow: var(--tg-shadow-sm);
-    position: relative;
-    overflow: hidden;
-}
-
-.tg-calendar-top::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--tg-manana) 0%, var(--tg-tarde) 50%, var(--tg-noche) 100%);
-}
-
-.tg-stat-box {
-    background: var(--tg-bg);
-    border: 1px solid var(--tg-border);
-    border-radius: 0.9rem;
-    padding: 0.62rem 0.9rem;
-}
-
-/* Barra de pintado rápido minimalista */
-.tg-palette-bar {
-    background: var(--tg-surface);
-    border: 1px solid var(--tg-border);
-    border-radius: 1.1rem;
-    padding: 0.7rem 0.95rem;
-    box-shadow: var(--tg-shadow-sm);
-}
-
-.tg-brush-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    border-radius: 999px;
-    padding: 0.34rem 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    border: 1.5px solid var(--tg-border-strong);
-    background: #FFFFFF;
-    color: var(--tg-base);
-    cursor: pointer;
-    transition: all 0.14s ease;
-    white-space: nowrap;
-}
-
-.tg-brush-btn:hover {
-    border-color: var(--tg-base);
-    transform: translateY(-1px);
-}
-
-.tg-brush-btn.is-active {
-    background: var(--brush-color, var(--tg-base));
-    border-color: var(--brush-color, var(--tg-base));
-    color: var(--brush-text, #FFFFFF);
-    box-shadow: 0 5px 14px rgba(31, 42, 68, 0.16);
-}
-
-.tg-brush-btn.is-active .tg-brush-count {
-    background: rgba(255, 255, 255, 0.24);
-    color: inherit;
-}
-
-.tg-brush-count {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 0.05rem 0.4rem;
-    border-radius: 999px;
-    background: var(--tg-surface-subtle);
-    color: var(--tg-muted);
-}
-
-/* Cuadrícula mensual limpia y luminosa */
-.tg-calendar-shell {
-    background: var(--tg-surface);
-    border: 1px solid var(--tg-border);
-    border-radius: 1.2rem;
-    padding: 1rem;
-    box-shadow: var(--tg-shadow-sm);
-}
-
-.tg-calendar-weekdays,
-.tg-calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.5rem;
-}
-
-.tg-weekday-cell {
-    text-align: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--tg-muted);
-    padding: 0.3rem 0;
-}
-
-.tg-weekday-cell.is-weekend {
-    color: var(--tg-noche);
-}
-
-.tg-day-card {
-    min-height: 108px;
-    background: var(--shift-soft-bg, #FFFFFF);
-    border: 1.5px solid var(--shift-soft-border, rgba(31, 42, 68, 0.07));
-    border-top: 3.5px solid var(--shift-accent, transparent);
-    border-radius: 0.92rem;
-    padding: 0.52rem 0.58rem;
-    cursor: pointer;
-    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    text-align: left;
-    width: 100%;
-}
-
-.tg-day-card.is-weekend-empty {
-    background-color: #FAFBFD;
-}
-
-.tg-day-card:hover {
-    border-color: var(--shift-accent, var(--tg-tarde));
-    box-shadow: 0 8px 18px rgba(31, 42, 68, 0.09);
-    transform: translateY(-2px);
-}
-
-.tg-day-card.is-other-month {
-    background-color: #F8FAFC;
-    border-color: rgba(31, 42, 68, 0.04);
-    border-top-color: transparent;
-    opacity: 0.42;
-}
-
-.tg-day-card.is-today {
-    box-shadow: 0 0 0 2px var(--tg-tarde), 0 8px 18px rgba(47, 128, 237, 0.14);
-}
-
-.tg-day-card.is-saving {
-    opacity: 0.55;
-    pointer-events: none;
-}
-
-.tg-day-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.65rem;
-    height: 1.65rem;
-    border-radius: 0.5rem;
-    font-weight: 700;
-    font-size: 0.86rem;
-    color: var(--tg-base);
-}
-
-.tg-day-card.is-today .tg-day-number {
-    background: var(--tg-tarde);
-    color: #FFFFFF;
-}
-
-.tg-day-card.is-weekend-empty .tg-day-number {
-    color: #B95D45;
-}
-
-.tg-shift-badge {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
-    padding: 0.4rem 0.56rem;
-    border-radius: 0.62rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    line-height: 1.15;
-    width: 100%;
-    box-shadow: 0 3px 10px rgba(31, 42, 68, 0.12);
-}
-
-.tg-shift-hours-chip {
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 0.08rem 0.34rem;
-    border-radius: 0.4rem;
-    background: rgba(255, 255, 255, 0.22);
-    flex-shrink: 0;
-}
-
-.tg-shift-hours-chip.is-dark-text {
-    background: rgba(31, 42, 68, 0.14);
-}
-
-.tg-swap-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--tg-base);
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(31, 42, 68, 0.09);
-    border-radius: 0.45rem;
-    padding: 0.1rem 0.38rem;
-    max-width: 100%;
-}
-
-.tg-empty-hint {
-    font-size: 0.72rem;
-    color: #94A3B8;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-.tg-day-card:hover .tg-empty-hint {
-    opacity: 1;
+    padding: 0.3rem 0 1.2rem;
 }
 
 .tg-shift-swatch {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border-radius: 4px;
     display: inline-block;
     flex-shrink: 0;
 }
 
-/* Selección de turno en modal */
-.tg-modal-shift-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-    width: 100%;
-    padding: 0.56rem 0.72rem;
-    border-radius: 0.75rem;
-    border: 1.5px solid var(--tg-border-strong);
-    background: #FFFFFF;
-    color: var(--tg-base);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.14s ease;
-}
-
-.tg-modal-shift-option:hover {
-    border-color: var(--opt-color);
-    background: var(--opt-soft-bg);
-}
-
-.btn-check:checked + .tg-modal-shift-option {
-    background: var(--opt-color);
-    border-color: var(--opt-color);
-    color: var(--opt-text);
-    box-shadow: 0 5px 14px rgba(31, 42, 68, 0.16);
-}
-
-.btn-check:checked + .tg-modal-shift-option .tg-opt-hours {
-    background: rgba(255, 255, 255, 0.24);
-    color: inherit;
-}
-
-.btn-check:checked + .tg-modal-shift-option .tg-shift-swatch {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
-}
-
-.tg-opt-hours {
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.1rem 0.42rem;
-    border-radius: 0.4rem;
+.tg-subbox {
     background: var(--tg-surface-subtle);
-    color: var(--tg-muted);
-}
-
-/* Tablas limpias */
-.table > :not(caption) > * > * {
-    padding-top: 0.8rem;
-    padding-bottom: 0.8rem;
-    border-bottom-color: var(--tg-border);
-}
-
-.table thead th {
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--tg-muted);
-    font-weight: 700;
-    background: #FAFBFD;
-}
-
-/* Alertas suaves */
-.alert {
     border: 1px solid var(--tg-border);
     border-radius: 0.9rem;
 }
 
+/* ==========================================================================
+   LOGIN / PANTALLAS DE ACCESO (SPLIT-SCREEN MODERNO TURNOGES)
+   ========================================================================== */
+.tg-guest-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--tg-bg);
+}
+
+@media (min-width: 992px) {
+    .tg-guest-shell {
+        grid-template-columns: 1.05fr 0.95fr;
+    }
+}
+
+.tg-guest-showcase {
+    background: linear-gradient(150deg, #131B2E 0%, #1F2A44 62%, #24365C 100%);
+    color: #FFFFFF;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.tg-guest-showcase::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(245, 166, 35, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 18% 82%, rgba(47, 128, 237, 0.26) 0%, transparent 46%),
+        radial-gradient(circle at 75% 88%, rgba(224, 122, 95, 0.20) 0%, transparent 40%);
+    pointer-events: none;
+}
+
+.tg-mini-preview {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 1.35rem;
+    padding: 1.25rem;
+    backdrop-filter: blur(14px);
+    max-width: 430px;
+}
+
+.tg-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+}
+
+.tg-mini-tile {
+    aspect-ratio: 1;
+    border-radius: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.tg-guest-form-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.75rem;
+    position: relative;
+}
+
+.tg-auth-card {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.5rem;
+    box-shadow: var(--tg-shadow-md);
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+}
+
+/* ==========================================================================
+   CALENDARIO MYDUTY — DÍAS LLENOS DE COLOR TURNOGES
+   ========================================================================== */
+.md-greeting-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+}
+
+.md-today-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 999px;
+    padding: 0.4rem 1rem 0.4rem 0.48rem;
+    font-size: 0.84rem;
+    box-shadow: var(--tg-shadow-sm);
+}
+
+.md-today-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.md-calendar-card {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.5rem;
+    padding: 1.35rem 1.35rem 1.1rem;
+    box-shadow: var(--tg-shadow-sm);
+}
+
+.md-weekdays,
+.md-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.md-weekdays {
+    margin-bottom: 0.5rem;
+}
+
+.md-weekday {
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--tg-muted);
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0;
+}
+
+.md-weekday.is-sat { color: var(--tg-tarde); }
+.md-weekday.is-sun { color: var(--tg-noche); }
+
+.md-grid {
+    gap: 0.48rem;
+}
+
+/* Celda estilo MyDuty: día vacío limpio / día con turno LLENO DE COLOR */
+.md-day {
+    min-height: 98px;
+    border-radius: 1.05rem;
+    border: 2px solid transparent;
+    background: var(--tg-day-empty-bg);
+    color: var(--tg-text);
+    padding: 0.52rem 0.55rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.14s ease, background-color 0.14s ease;
+    width: 100%;
+    overflow: hidden;
+}
+
+.md-day:hover {
+    background: var(--tg-day-empty-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(31, 42, 68, 0.10);
+}
+
+.md-day.has-shift {
+    background: var(--day-bg);
+    color: var(--day-fg);
+    box-shadow: 0 6px 16px rgba(15, 22, 38, 0.14);
+}
+
+.md-day.has-shift:hover {
+    background: var(--day-bg);
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 22, 38, 0.22);
+}
+
+/* Borde sutil en modo oscuro para el turno Tarde noche (#111111) */
+[data-theme="dark"] .md-day.has-shift[data-shift-type="tarde_noche"] {
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.md-day.is-other-month {
+    opacity: 0.32;
+}
+
+.md-day.is-today {
+    box-shadow: 0 0 0 2.5px var(--tg-tarde), 0 8px 20px rgba(47, 128, 237, 0.24);
+}
+
+.md-day.is-selected {
+    border-color: var(--tg-selected-ring) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.28), 0 10px 24px rgba(15, 22, 38, 0.18);
+}
+
+.md-day.is-pulse {
+    animation: mdPop 0.28s ease;
+}
+
+@keyframes mdPop {
+    0% { transform: scale(0.94); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.md-day-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem;
+}
+
+.md-day-num {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.md-day:not(.has-shift).is-sat .md-day-num { color: var(--tg-tarde); }
+.md-day:not(.has-shift).is-sun .md-day-num { color: var(--tg-noche); }
+
+.md-today-pill {
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.38rem;
+    border-radius: 999px;
+    background: var(--tg-tarde);
+    color: #FFFFFF;
+}
+
+.md-day.has-shift .md-today-pill {
+    background: rgba(255, 255, 255, 0.26);
+    color: inherit;
+}
+
+.md-day-hours {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.4rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    color: inherit;
+    line-height: 1.1;
+}
+
+.md-day.has-shift[data-shift-type="manana"] .md-day-hours {
+    background: rgba(31, 42, 68, 0.15);
+}
+
+.md-day-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    width: 100%;
+}
+
+.md-day-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.15rem;
+    font-size: 0.67rem;
+    font-weight: 600;
+    opacity: 0.92;
+}
+
+.md-day-empty-plus {
+    font-size: 0.72rem;
+    color: var(--tg-muted);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.md-day:hover .md-day-empty-plus {
+    opacity: 0.75;
+}
+
+/* Dock lateral estilo MyDuty */
+.md-dock-card {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.5rem;
+    box-shadow: var(--tg-shadow-sm);
+    position: sticky;
+    top: 78px;
+    overflow: hidden;
+}
+
+.md-dock-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.3rem;
+    padding: 0.38rem;
+    background: var(--tg-surface-subtle);
+    border-radius: 0.95rem;
+}
+
+.md-dock-tab {
+    border: 0;
+    background: transparent;
+    color: var(--tg-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.48rem 0.5rem;
+    border-radius: 0.72rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.md-dock-tab.is-active {
+    background: var(--tg-surface);
+    color: var(--tg-text);
+    box-shadow: 0 3px 10px rgba(15, 22, 38, 0.10);
+}
+
+.md-keypad-btn {
+    border: 1.5px solid transparent;
+    border-radius: 0.95rem;
+    padding: 0.68rem 0.72rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 5px 14px rgba(15, 22, 38, 0.14);
+    width: 100%;
+}
+
+[data-theme="dark"] .md-keypad-btn[data-type="tarde_noche"] {
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.md-keypad-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.md-keypad-btn:active {
+    transform: scale(0.96);
+}
+
+.md-keypad-hours {
+    font-size: 0.7rem;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.md-keypad-hours.is-dark {
+    background: rgba(31, 42, 68, 0.15);
+}
+
+/* Resumen mensual */
+.md-summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding-top: 1rem;
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--tg-border);
+}
+
+.md-summary-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: var(--tg-surface-subtle);
+    color: var(--tg-text);
+}
+
+/* Tablas */
+.table > :not(caption) > * > * {
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom-color: var(--tg-border);
+}
+
+.table thead th {
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tg-muted);
+    font-weight: 700;
+    background: var(--tg-surface-subtle);
+}
+
+.alert {
+    border: 1px solid var(--tg-border);
+    border-radius: 1rem;
+}
+
+/* Barra inferior móvil */
+.tg-mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1020;
+    background: var(--tg-nav-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--tg-border);
+    padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.tg-mobile-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    text-decoration: none;
+    color: var(--tg-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.34rem 0.5rem;
+    border-radius: 0.8rem;
+    flex: 1;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.tg-mobile-nav-link.active {
+    color: var(--tg-nav-active-text);
+    background: var(--tg-nav-active-bg);
+}
+
+@media (max-width: 991.98px) {
+    .md-dock-card {
+        position: static;
+    }
+}
+
 @media (max-width: 767.98px) {
-    .tg-calendar-top,
-    .tg-calendar-shell {
-        padding: 0.7rem;
-        border-radius: 0.95rem;
+    body.has-mobile-nav {
+        padding-bottom: 78px;
     }
 
-    .tg-calendar-weekdays,
-    .tg-calendar-grid {
-        gap: 0.25rem;
+    .md-calendar-card {
+        padding: 0.85rem 0.55rem;
+        border-radius: 1.2rem;
     }
 
-    .tg-day-card {
-        min-height: 72px;
-        padding: 0.28rem;
-        border-radius: 0.6rem;
-        border-top-width: 3px;
+    .md-grid {
+        gap: 0.26rem;
     }
 
-    .tg-day-number {
-        min-width: 1.35rem;
-        height: 1.35rem;
-        font-size: 0.76rem;
+    .md-day {
+        min-height: 70px;
+        padding: 0.34rem 0.3rem;
+        border-radius: 0.78rem;
+        align-items: center;
+        text-align: center;
     }
 
-    .tg-shift-badge {
-        padding: 0.24rem 0.24rem;
-        font-size: 0.74rem;
+    .md-day-top {
         justify-content: center;
-        border-radius: 0.45rem;
+    }
+
+    .md-day-num {
+        font-size: 0.8rem;
+    }
+
+    .md-day-label {
+        font-size: 0.78rem;
     }
 
     input[type="text"],

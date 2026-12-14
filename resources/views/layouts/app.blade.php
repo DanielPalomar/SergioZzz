@@ -13,6 +13,15 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="Turnoges">
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem('tg_theme');
+                    var preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', saved || preferred);
+                } catch (e) {}
+            })();
+        </script>
         @vite('resources/js/app.js')
         <script>
             if ('serviceWorker' in navigator) {
