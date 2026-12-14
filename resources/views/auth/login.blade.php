@@ -1,38 +1,67 @@
 <x-guest-layout>
-    <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
-    <p class="text-secondary small mb-4">Accede a tu calendario personal de turnos en Turnoges.</p>
+    <div class="mb-4">
+        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Hola de nuevo</h1>
+        <p class="text-secondary small mb-0">Entra para consultar tus turnos y llevar tus horas al día.</p>
+    </div>
 
     @if (session('status'))
-        <div class="alert alert-success small py-2">{{ session('status') }}</div>
+        <div class="alert alert-success small py-2 px-3 mb-3">{{ session('status') }}</div>
     @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label small fw-semibold">Correo electrónico</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" required autofocus autocomplete="username">
+            <label for="email" class="form-label small fw-semibold">Tu correo</label>
+            <input
+                id="email"
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                placeholder="nombre@correo.com"
+                class="form-control @error('email') is-invalid @enderror"
+                required
+                autofocus
+                autocomplete="username"
+            >
             <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label small fw-semibold">Contraseña</label>
-            <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
+        <div class="mb-3" x-data="{ show: false }">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="form-label small fw-semibold mb-0">Contraseña</label>
+                @if (Route::has('password.request'))
+                    <a class="small text-secondary text-decoration-none" href="{{ route('password.request') }}">
+                        ¿La olvidaste?
+                    </a>
+                @endif
+            </div>
+            <div class="position-relative">
+                <input
+                    id="password"
+                    :type="show ? 'text' : 'password'"
+                    name="password"
+                    placeholder="••••••••"
+                    class="form-control pe-5 @error('password') is-invalid @enderror"
+                    required
+                    autocomplete="current-password"
+                >
+                <button
+                    type="button"
+                    class="btn btn-link btn-sm text-secondary text-decoration-none position-absolute top-50 end-0 translate-middle-y me-1"
+                    @click="show = !show"
+                    x-text="show ? 'Ocultar' : 'Ver'"
+                    tabindex="-1"
+                ></button>
+            </div>
             <x-input-error :messages="$errors->get('password')" />
         </div>
 
-        <div class="form-check mb-3">
+        <div class="form-check mb-4">
             <input id="remember_me" type="checkbox" class="form-check-input" name="remember">
-            <label for="remember_me" class="form-check-label small">Recordarme en este dispositivo</label>
+            <label for="remember_me" class="form-check-label small text-secondary">Mantener mi sesión abierta</label>
         </div>
 
-        <div class="d-grid gap-2 mt-4">
-            <button type="submit" class="btn btn-dark fw-semibold py-2">Entrar</button>
-            @if (Route::has('password.request'))
-                <a class="btn btn-link btn-sm text-secondary text-decoration-none" href="{{ route('password.request') }}">
-                    ¿Has olvidado tu contraseña?
-                </a>
-            @endif
-        </div>
+        <button type="submit" class="btn btn-dark w-100 py-2">Entrar a mi calendario</button>
     </form>
 </x-guest-layout>

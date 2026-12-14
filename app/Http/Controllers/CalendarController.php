@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ShiftType;
 use App\Models\Shift;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -44,8 +45,11 @@ class CalendarController extends Controller
         $totalHours = round((float) $monthShifts->sum('hours'), 1);
 
         $countsByType = [];
+        $hoursByType = [];
         foreach (ShiftType::cases() as $type) {
-            $countsByType[$type->value] = $monthShifts->where('shift_type', $type)->count();
+            $filtered = $monthShifts->where('shift_type', $type);
+            $countsByType[$type->value] = $filtered->count();
+            $hoursByType[$type->value] = round((float) $filtered->sum('hours'), 1);
         }
 
         $pendingSwaps = Shift::query()
@@ -61,23 +65,27 @@ class CalendarController extends Controller
                 'date' => $day,
                 'dateString' => $day->toDateString(),
                 'inMonth' => $day->month === $month->month,
+                'isWeekend' => $day->isWeekend(),
                 'shift' => $shiftsByDate->get($day->toDateString()),
             ]);
 
         return view('calendar.index', [
             'month' => $month,
+            'currentMonthString' => now()->format('Y-m'),
             'days' => $days,
             'previousMonth' => $month->copy()->subMonth()->format('Y-m'),
             'nextMonth' => $month->copy()->addMonth()->format('Y-m'),
             'totalHours' => $totalHours,
             'totalShifts' => $monthShifts->count(),
+            'workingDaysCount' => $monthShifts->where('hours', '>', 0)->count(),
             'countsByType' => $countsByType,
+            'hoursByType' => $hoursByType,
             'shiftTypes' => ShiftType::cases(),
             'pendingSwaps' => $pendingSwaps,
         ]);
     }
 
-    public function upsert(Request $request): RedirectResponse
+    public function upsert(Request $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Shift::class);
 
@@ -98,7 +106,7 @@ class CalendarController extends Controller
         $swapReturnDate = $isSwap ? ($validated['swap_return_date'] ?? null) : null;
         $swapSettled = $isSwap ? ((bool) ($validated['swap_settled'] ?? false) || filled($swapReturnDate)) : false;
 
-        Shift::updateOrCreate(
+        $shift = Shift::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
                 'date' => $validated['date'],
@@ -116,6 +124,13 @@ class CalendarController extends Controller
             ]
         );
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'shift_id' => $shift->id,
+            ]);
+        }
+
         $month = Carbon::createFromFormat('Y-m-d', $validated['date'])->format('Y-m');
 
         return redirect()
@@ -123,12 +138,16 @@ class CalendarController extends Controller
             ->with('status', 'shift-saved');
     }
 
-    public function destroy(Request $request, Shift $shift): RedirectResponse
+    public function destroy(Request $request, Shift $shift): RedirectResponse|JsonResponse
     {
         Gate::authorize('delete', $shift);
 
         $month = $shift->date->format('Y-m');
         $shift->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return redirect()
             ->route('calendar.index', ['month' => $month])

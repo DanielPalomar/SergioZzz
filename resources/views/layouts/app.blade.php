@@ -11,7 +11,7 @@
         <meta name="theme-color" content="#1F2A44">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="Turnoges">
         @vite('resources/js/app.js')
         <script>
@@ -24,57 +24,56 @@
     </head>
     <body class="d-flex flex-column min-vh-100">
         <x-loading-screen />
+
         <div class="flex-grow-1">
             @include('layouts.navigation')
 
-            @isset($header)
-                <header class="bg-white border-bottom shadow-sm">
-                    <div class="container py-3">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
             <main class="py-4">
-                <div class="container mb-3">
+                <div class="container">
+                    @isset($header)
+                        <div class="tg-page-head">
+                            {{ $header }}
+                        </div>
+                    @endisset
+
                     @if (session('status'))
-                        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
                             {{ match(session('status')) {
-                                'shift-saved' => 'Turno guardado correctamente en tu calendario.',
-                                'shift-deleted' => 'Turno eliminado del calendario.',
-                                'profile-updated' => 'Perfil actualizado correctamente.',
-                                'password-updated' => 'Contraseña actualizada correctamente.',
-                                'two-factor-email-enabled' => 'Doble factor por correo electrónico activado.',
-                                'two-factor-email-disabled' => 'Doble factor por correo electrónico desactivado.',
-                                'two-factor-authentication-confirmed' => 'Aplicación autenticadora (2FA) confirmada correctamente.',
-                                'rgpd-accepted' => 'Consentimiento RGPD registrado correctamente.',
-                                'user-created' => 'Usuario creado correctamente.',
-                                'user-updated' => 'Usuario actualizado correctamente.',
-                                'user-deleted' => 'Usuario eliminado correctamente.',
-                                'user-anonymized' => 'Usuario anonimizado conforme al derecho de supresión (RGPD).',
-                                'backup-created' => 'Copia de seguridad cifrada creada correctamente.',
+                                'shift-saved' => 'Turno guardado en tu calendario.',
+                                'shift-deleted' => 'Turno quitado del calendario.',
+                                'profile-updated' => 'Tus datos se han guardado.',
+                                'password-updated' => 'Contraseña actualizada.',
+                                'two-factor-email-enabled' => 'Verificación por correo activada.',
+                                'two-factor-email-disabled' => 'Verificación por correo desactivada.',
+                                'two-factor-authentication-confirmed' => 'App autenticadora vinculada.',
+                                'rgpd-accepted' => 'Preferencias de privacidad guardadas.',
+                                'user-created' => 'Cuenta creada correctamente.',
+                                'user-updated' => 'Cambios guardados.',
+                                'user-deleted' => 'Cuenta eliminada.',
+                                'user-anonymized' => 'Datos personales anonimizados.',
+                                'backup-created' => 'Copia cifrada generada.',
                                 default => session('status'),
                             } }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                         </div>
                     @endif
 
                     @if (session('error'))
-                        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
                             {{ session('error') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                         </div>
                     @endif
 
                     @if (isset($errors) && $errors->any())
-                        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                            <strong>Revisa los errores del formulario:</strong>
+                        <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+                            <strong>Un momento, revisa estos campos:</strong>
                             <ul class="mb-0 mt-1 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
                             </ul>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                         </div>
                     @endif
                 </div>
@@ -83,17 +82,15 @@
             </main>
         </div>
 
-        <footer class="border-top py-3 mt-auto bg-white">
+        <footer class="py-4 mt-auto">
             <div class="container d-flex flex-wrap justify-content-between align-items-center text-secondary small gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="22" height="22">
-                    <span>&copy; {{ date('Y') }} <strong>{{ config('app.name', 'Turnoges') }}</strong> · Gestión de Turnos</span>
+                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="20" height="20">
+                    <span>Turnoges · {{ date('Y') }}</span>
                 </div>
-                <div class="d-flex align-items-center gap-3">
-                    <a href="{{ route('privacy') }}" class="link-secondary text-decoration-none fw-medium">
-                        Política de Privacidad y RGPD
-                    </a>
-                </div>
+                <a href="{{ route('privacy') }}" class="link-secondary text-decoration-none">
+                    Privacidad y datos
+                </a>
             </div>
         </footer>
 

@@ -8,82 +8,82 @@
     @vite('resources/js/app.js')
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-dark navbar-turnoges py-2 shadow-sm">
+    <header class="navbar navbar-light navbar-turnoges py-2 sticky-top">
         <div class="container">
-            <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold text-white" href="{{ route('home') }}">
-                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="32" height="32">
+            <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
+                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="30" height="30">
                 <span>Turnoges</span>
             </a>
             <div>
                 @auth
-                    <a href="{{ route('calendar.index') }}" class="btn btn-sm btn-outline-light">Volver al calendario</a>
+                    <a href="{{ route('calendar.index') }}" class="btn btn-sm btn-soft px-3">Volver a mi calendario</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light">Iniciar sesión</a>
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-dark px-3">Entrar</a>
                 @endauth
             </div>
         </div>
     </header>
 
-    <main class="container py-5 flex-grow-1" style="max-width: 900px;">
-        <span class="text-uppercase fw-semibold small text-primary">Protección de Datos · RGPD &amp; LOPDGDD</span>
-        <h1 class="h2 fw-bold mt-1 mb-3">Política de Privacidad y Seguridad de Turnoges</h1>
+    <main class="container py-5 flex-grow-1" style="max-width: 780px;">
+        <div class="mb-4">
+            <span class="tg-pill tg-pill-primary mb-2">Transparencia · RGPD y LOPDGDD</span>
+            <h1 class="h2 fw-bold mt-1 mb-2" style="letter-spacing: -0.025em;">Política de Privacidad</h1>
+            <p class="text-secondary small mb-0">Explicada en lenguaje claro, sin letra pequeña.</p>
+        </div>
 
-        <div class="card shadow-sm border-0 p-4 p-md-5 bg-white">
-            <div class="p-3 mb-4 rounded" style="background-color: #F0F7FF; border-left: 4px solid #2F80ED;">
-                <strong>Resumen claro:</strong> Turnoges trata únicamente los datos mínimos necesarios para gestionar tu calendario de turnos, cómputo de horas y cambios de turno. Ningún otro usuario puede acceder a tu calendario personal y tus datos jamás se ceden a terceros con fines comerciales.
+        <div class="card p-4 p-md-5">
+            <div class="p-3 mb-4 rounded-3" style="background: rgba(47, 128, 237, 0.08);">
+                <p class="small mb-0">
+                    <strong>En resumen:</strong> solo guardamos lo imprescindible para gestionar tus turnos, tus horas y tus cambios. Nadie más puede entrar en tu calendario y jamás cedemos tus datos a terceros.
+                </p>
             </div>
 
             <section class="mb-4">
-                <h2 class="h5 fw-bold border-bottom pb-2">1. Datos que tratamos y finalidad</h2>
-                <ul class="text-secondary">
-                    <li><strong>Datos identificativos:</strong> Nombre y correo electrónico para gestionar tu cuenta, recuperación de acceso y verificación en dos pasos (2FA).</li>
-                    <li><strong>Datos de cuadrante y turnos:</strong> Fechas de turnos (mañana, tarde, noche, dobles, vacaciones), cómputo de horas y registro de cambios de turno con compañeros.</li>
-                    <li><strong>Registros técnicos de seguridad:</strong> Dirección IP, fecha/hora de acceso y eventos de inicio/cierre de sesión para proteger la cuenta y garantizar trazabilidad.</li>
+                <h2 class="h6 fw-bold mb-2">1. Qué datos guardamos</h2>
+                <ul class="small text-secondary lh-lg mb-0">
+                    <li><strong>Tu cuenta:</strong> nombre y correo electrónico para iniciar sesión, recuperar tu contraseña o enviarte códigos de verificación en dos pasos.</li>
+                    <li><strong>Tu cuadrante:</strong> los turnos que anotas, las horas acumuladas, los cambios con compañeros y tus notas personales.</li>
+                    <li><strong>Seguridad:</strong> fecha, hora e IP de los inicios de sesión para proteger tu cuenta frente a accesos no autorizados.</li>
                 </ul>
             </section>
 
             <section class="mb-4">
-                <h2 class="h5 fw-bold border-bottom pb-2">2. Base jurídica del tratamiento</h2>
-                <p class="text-secondary">
-                    El tratamiento se ampara en la ejecución de la relación laboral u organizativa (Art. 6.1.b RGPD), el cumplimiento de obligaciones legales en materia de registro horario (Art. 6.1.c RGPD) y el interés legítimo en garantizar la seguridad de los sistemas (Art. 6.1.f RGPD).
+                <h2 class="h6 fw-bold mb-2">2. Por qué los tratamos</h2>
+                <p class="small text-secondary lh-lg mb-0">
+                    El tratamiento responde a la organización de la jornada laboral (Art. 6.1.b RGPD), el cumplimiento de obligaciones de registro horario (Art. 6.1.c RGPD) y la protección técnica de la plataforma (Art. 6.1.f RGPD).
                 </p>
             </section>
 
             <section class="mb-4">
-                <h2 class="h5 fw-bold border-bottom pb-2">3. Medidas técnicas de seguridad</h2>
-                <ul class="text-secondary">
-                    <li>Aislamiento estricto por usuario: cada usuario accede exclusivamente a su propio calendario.</li>
-                    <li>Autenticación de doble factor (2FA) por correo electrónico y/o aplicación autenticadora.</li>
-                    <li>Contraseñas cifradas mediante hashing seguro (bcrypt) y cabeceras HTTP de seguridad (CSP, HSTS, X-Frame-Options).</li>
-                    <li>Copias de seguridad cifradas con AES-256 y control de acceso por roles (RBAC).</li>
+                <h2 class="h6 fw-bold mb-2">3. Cómo los protegemos</h2>
+                <ul class="small text-secondary lh-lg mb-0">
+                    <li>Tu calendario está aislado por cuenta: ningún otro usuario puede consultar ni modificar tus turnos.</li>
+                    <li>Verificación en dos pasos opcional por correo electrónico o aplicación autenticadora.</li>
+                    <li>Contraseñas cifradas, conexiones HTTPS y copias de seguridad protegidas con cifrado AES-256.</li>
                 </ul>
             </section>
 
             <section class="mb-4">
-                <h2 class="h5 fw-bold border-bottom pb-2">4. Plazo de conservación</h2>
-                <p class="text-secondary">
-                    Los datos se conservan mientras la cuenta permanezca activa y durante el plazo legal aplicable (por defecto {{ config('retention.retention_years', 6) }} años), tras el cual se aplican rutinas automatizadas de anonimización y purga de registros.
+                <h2 class="h6 fw-bold mb-2">4. Durante cuánto tiempo se conservan</h2>
+                <p class="small text-secondary lh-lg mb-0">
+                    Mientras tu cuenta siga activa y durante el plazo legal aplicable (por defecto {{ config('retention.retention_years', 6) }} años). Pasado ese tiempo, los datos personales y registros antiguos se anonimizan o depuran automáticamente.
                 </p>
             </section>
 
             <section class="mb-0">
-                <h2 class="h5 fw-bold border-bottom pb-2">5. Derechos de las personas usuarias</h2>
-                <p class="text-secondary mb-2">
-                    Conforme a los artículos 15 a 22 del RGPD, puedes ejercer tus derechos de <strong>acceso, rectificación, supresión (derecho al olvido), limitación, oposición y portabilidad</strong>:
+                <h2 class="h6 fw-bold mb-2">5. Tus derechos</h2>
+                <p class="small text-secondary lh-lg mb-2">
+                    Puedes ejercer tus derechos de acceso, rectificación, supresión (derecho al olvido), limitación, oposición y portabilidad en cualquier momento. Desde tu sección <strong>Perfil</strong> puedes descargar una copia completa de tus datos en JSON.
                 </p>
-                <ul class="text-secondary mb-2">
-                    <li>Desde tu sección <strong>Mi perfil</strong> puedes descargar en cualquier momento una copia portable en JSON de todos tus datos personales y turnos (Art. 20 RGPD).</li>
-                    <li>El administrador puede ejecutar la anonimización RGPD de tu cuenta cuando proceda su baja definitiva.</li>
-                </ul>
                 <p class="small text-muted mb-0">
-                    También tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">www.aepd.es</a>).
+                    Si consideras que tus derechos no han sido atendidos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">www.aepd.es</a>).
                 </p>
             </section>
         </div>
     </main>
 
-    <footer class="border-top py-3 bg-white text-center text-secondary small">
-        &copy; {{ date('Y') }} Turnoges · Cumplimiento RGPD y LOPDGDD
+    <footer class="py-4 text-center text-secondary small">
+        Turnoges · {{ date('Y') }} · Cumplimiento RGPD y LOPDGDD
     </footer>
 </body>
 </html>

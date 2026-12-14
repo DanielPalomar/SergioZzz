@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-    /* Paleta Corporativa Turnoges */
+    /* Paleta Corporativa Oficial Turnoges (corporativo.pdf) */
     --tg-base: #1F2A44;
-    --tg-base-light: #2D3B5E;
+    --tg-base-soft: #2C3A5C;
     --tg-manana: #F5A623;
     --tg-tarde: #2F80ED;
     --tg-noche: #E07A5F;
@@ -13,10 +13,14 @@
     --tg-manana-tarde: #8E44AD;
     --tg-noche-manana: #7B1E3A;
 
-    --tg-bg: #F4F6FA;
+    --tg-bg: #F7F8FB;
     --tg-surface: #FFFFFF;
-    --tg-border: #E2E8F0;
+    --tg-surface-subtle: #F1F4F9;
+    --tg-border: rgba(31, 42, 68, 0.08);
+    --tg-border-strong: rgba(31, 42, 68, 0.14);
     --tg-muted: #64748B;
+    --tg-shadow-sm: 0 2px 10px rgba(31, 42, 68, 0.04);
+    --tg-shadow-md: 0 10px 30px rgba(31, 42, 68, 0.07);
 
     --bs-primary: #2F80ED;
     --bs-primary-rgb: 47, 128, 237;
@@ -24,9 +28,9 @@
     --bs-dark-rgb: 31, 42, 68;
     --bs-success: #2E9E5B;
     --bs-success-rgb: 46, 158, 91;
-    --bs-body-bg: #F4F6FA;
+    --bs-body-bg: #F7F8FB;
     --bs-body-color: #1F2A44;
-    --bs-border-color: #E2E8F0;
+    --bs-border-color: rgba(31, 42, 68, 0.09);
     --bs-font-sans-serif: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -36,32 +40,129 @@ body {
     font-family: var(--bs-font-sans-serif);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    letter-spacing: -0.005em;
 }
 
-/* Navbar corporativa Turnoges */
+/* Fondo suave para pantallas de acceso */
+.tg-guest-bg {
+    background:
+        radial-gradient(circle at 12% 14%, rgba(245, 166, 35, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(47, 128, 237, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 75% 88%, rgba(224, 122, 95, 0.08) 0%, transparent 38%),
+        var(--tg-bg);
+}
+
+.tg-auth-card {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.35rem;
+    box-shadow: var(--tg-shadow-md);
+}
+
+/* Barra superior minimalista y ligera */
 .navbar-turnoges {
-    background-color: var(--tg-base) !important;
-    border-bottom: 3px solid var(--tg-manana);
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--tg-border);
+}
+
+.navbar-turnoges .navbar-brand {
+    color: var(--tg-base) !important;
+    letter-spacing: -0.025em;
 }
 
 .navbar-turnoges .nav-link {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--tg-muted);
     font-weight: 500;
-    border-radius: 0.5rem;
-    padding: 0.45rem 0.85rem;
+    font-size: 0.92rem;
+    border-radius: 999px;
+    padding: 0.42rem 0.95rem;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.navbar-turnoges .nav-link:hover,
-.navbar-turnoges .nav-link.active {
-    color: #FFFFFF;
-    background-color: rgba(255, 255, 255, 0.12);
+.navbar-turnoges .nav-link:hover {
+    color: var(--tg-base);
+    background-color: var(--tg-surface-subtle);
 }
 
-/* Tarjetas */
-.card {
+.navbar-turnoges .nav-link.active {
+    color: var(--tg-base);
+    background-color: rgba(31, 42, 68, 0.08);
+    font-weight: 600;
+}
+
+/* Avatar circular con iniciales */
+.tg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--tg-base);
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.tg-avatar-lg {
+    width: 52px;
+    height: 52px;
+    font-size: 1.15rem;
+}
+
+/* Tarjetas minimalistas */
+.card,
+.tg-card {
+    background: var(--tg-surface);
     border: 1px solid var(--tg-border);
-    border-radius: 0.85rem;
+    border-radius: 1.15rem;
+    box-shadow: var(--tg-shadow-sm);
+}
+
+.card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--tg-border);
+}
+
+/* Formularios cómodos y suaves */
+.form-control,
+.form-select {
+    border-radius: 0.72rem;
+    border: 1px solid var(--tg-border-strong);
+    padding: 0.56rem 0.85rem;
+    background-color: #FFFFFF;
+    color: var(--tg-base);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+    border-radius: 0.6rem;
+    padding: 0.4rem 0.7rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tg-tarde);
+    box-shadow: 0 0 0 0.22rem rgba(47, 128, 237, 0.14);
+}
+
+/* Botones suaves */
+.btn {
+    border-radius: 0.72rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.btn-sm {
+    border-radius: 0.6rem;
+}
+
+.btn-pill {
+    border-radius: 999px;
 }
 
 .btn-primary {
@@ -74,26 +175,177 @@ body {
 .btn-dark {
     --bs-btn-bg: #1F2A44;
     --bs-btn-border-color: #1F2A44;
-    --bs-btn-hover-bg: #2D3B5E;
-    --bs-btn-hover-border-color: #2D3B5E;
+    --bs-btn-hover-bg: #2C3A5C;
+    --bs-btn-hover-border-color: #2C3A5C;
 }
 
-/* Calendario mensual Turnoges (inspirado en MyDuty + TicketW) */
+.btn-soft {
+    background: var(--tg-surface-subtle);
+    color: var(--tg-base);
+    border: 1px solid transparent;
+}
+
+.btn-soft:hover {
+    background: #E5EBF4;
+    color: var(--tg-base);
+}
+
+/* Insignias suaves */
+.tg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: var(--tg-surface-subtle);
+    color: var(--tg-base);
+}
+
+.tg-pill-success {
+    background: rgba(46, 158, 91, 0.12);
+    color: #1D7A43;
+}
+
+.tg-pill-warning {
+    background: rgba(245, 166, 35, 0.18);
+    color: #9A5B00;
+}
+
+.tg-pill-danger {
+    background: rgba(220, 38, 38, 0.10);
+    color: #B91C1C;
+}
+
+.tg-pill-primary {
+    background: rgba(47, 128, 237, 0.12);
+    color: #1D64C8;
+}
+
+/* Cabecera de página limpia */
+.tg-page-head {
+    padding: 0.35rem 0 1.25rem;
+}
+
+/* Cabecera del calendario: minimalista con acento Turnoges */
+.tg-calendar-top {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.2rem;
+    padding: 1.15rem 1.35rem;
+    box-shadow: var(--tg-shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.tg-calendar-top::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--tg-manana) 0%, var(--tg-tarde) 50%, var(--tg-noche) 100%);
+}
+
+.tg-stat-box {
+    background: var(--tg-bg);
+    border: 1px solid var(--tg-border);
+    border-radius: 0.9rem;
+    padding: 0.62rem 0.9rem;
+}
+
+/* Barra de pintado rápido minimalista */
+.tg-palette-bar {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.1rem;
+    padding: 0.7rem 0.95rem;
+    box-shadow: var(--tg-shadow-sm);
+}
+
+.tg-brush-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    border-radius: 999px;
+    padding: 0.34rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1.5px solid var(--tg-border-strong);
+    background: #FFFFFF;
+    color: var(--tg-base);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.tg-brush-btn:hover {
+    border-color: var(--tg-base);
+    transform: translateY(-1px);
+}
+
+.tg-brush-btn.is-active {
+    background: var(--brush-color, var(--tg-base));
+    border-color: var(--brush-color, var(--tg-base));
+    color: var(--brush-text, #FFFFFF);
+    box-shadow: 0 5px 14px rgba(31, 42, 68, 0.16);
+}
+
+.tg-brush-btn.is-active .tg-brush-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: inherit;
+}
+
+.tg-brush-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--tg-surface-subtle);
+    color: var(--tg-muted);
+}
+
+/* Cuadrícula mensual limpia y luminosa */
+.tg-calendar-shell {
+    background: var(--tg-surface);
+    border: 1px solid var(--tg-border);
+    border-radius: 1.2rem;
+    padding: 1rem;
+    box-shadow: var(--tg-shadow-sm);
+}
+
 .tg-calendar-weekdays,
 .tg-calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 0.5rem;
+}
+
+.tg-weekday-cell {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tg-muted);
+    padding: 0.3rem 0;
+}
+
+.tg-weekday-cell.is-weekend {
+    color: var(--tg-noche);
 }
 
 .tg-day-card {
-    min-height: 98px;
-    background: var(--tg-surface);
-    border: 1px solid var(--tg-border);
-    border-radius: 0.75rem;
-    padding: 0.5rem;
+    min-height: 108px;
+    background: var(--shift-soft-bg, #FFFFFF);
+    border: 1.5px solid var(--shift-soft-border, rgba(31, 42, 68, 0.07));
+    border-top: 3.5px solid var(--shift-accent, transparent);
+    border-radius: 0.92rem;
+    padding: 0.52rem 0.58rem;
     cursor: pointer;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -101,59 +353,213 @@ body {
     width: 100%;
 }
 
+.tg-day-card.is-weekend-empty {
+    background-color: #FAFBFD;
+}
+
 .tg-day-card:hover {
-    border-color: var(--tg-tarde);
-    box-shadow: 0 4px 12px rgba(31, 42, 68, 0.08);
-    transform: translateY(-1px);
+    border-color: var(--shift-accent, var(--tg-tarde));
+    box-shadow: 0 8px 18px rgba(31, 42, 68, 0.09);
+    transform: translateY(-2px);
 }
 
 .tg-day-card.is-other-month {
     background-color: #F8FAFC;
-    opacity: 0.55;
+    border-color: rgba(31, 42, 68, 0.04);
+    border-top-color: transparent;
+    opacity: 0.42;
 }
 
 .tg-day-card.is-today {
-    border: 2px solid var(--tg-tarde);
-    background-color: #F0F7FF;
+    box-shadow: 0 0 0 2px var(--tg-tarde), 0 8px 18px rgba(47, 128, 237, 0.14);
 }
 
-.tg-shift-pill {
+.tg-day-card.is-saving {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.tg-day-number {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--tg-base);
+}
+
+.tg-day-card.is-today .tg-day-number {
+    background: var(--tg-tarde);
+    color: #FFFFFF;
+}
+
+.tg-day-card.is-weekend-empty .tg-day-number {
+    color: #B95D45;
+}
+
+.tg-shift-badge {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.35rem;
-    padding: 0.32rem 0.55rem;
-    border-radius: 0.5rem;
+    padding: 0.4rem 0.56rem;
+    border-radius: 0.62rem;
     font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-weight: 700;
+    line-height: 1.15;
     width: 100%;
+    box-shadow: 0 3px 10px rgba(31, 42, 68, 0.12);
+}
+
+.tg-shift-hours-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.08rem 0.34rem;
+    border-radius: 0.4rem;
+    background: rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+}
+
+.tg-shift-hours-chip.is-dark-text {
+    background: rgba(31, 42, 68, 0.14);
+}
+
+.tg-swap-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--tg-base);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(31, 42, 68, 0.09);
+    border-radius: 0.45rem;
+    padding: 0.1rem 0.38rem;
+    max-width: 100%;
+}
+
+.tg-empty-hint {
+    font-size: 0.72rem;
+    color: #94A3B8;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.tg-day-card:hover .tg-empty-hint {
+    opacity: 1;
 }
 
 .tg-shift-swatch {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     border-radius: 4px;
     display: inline-block;
     flex-shrink: 0;
 }
 
+/* Selección de turno en modal */
+.tg-modal-shift-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.56rem 0.72rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--tg-border-strong);
+    background: #FFFFFF;
+    color: var(--tg-base);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.tg-modal-shift-option:hover {
+    border-color: var(--opt-color);
+    background: var(--opt-soft-bg);
+}
+
+.btn-check:checked + .tg-modal-shift-option {
+    background: var(--opt-color);
+    border-color: var(--opt-color);
+    color: var(--opt-text);
+    box-shadow: 0 5px 14px rgba(31, 42, 68, 0.16);
+}
+
+.btn-check:checked + .tg-modal-shift-option .tg-opt-hours {
+    background: rgba(255, 255, 255, 0.24);
+    color: inherit;
+}
+
+.btn-check:checked + .tg-modal-shift-option .tg-shift-swatch {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.tg-opt-hours {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.42rem;
+    border-radius: 0.4rem;
+    background: var(--tg-surface-subtle);
+    color: var(--tg-muted);
+}
+
+/* Tablas limpias */
+.table > :not(caption) > * > * {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom-color: var(--tg-border);
+}
+
+.table thead th {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tg-muted);
+    font-weight: 700;
+    background: #FAFBFD;
+}
+
+/* Alertas suaves */
+.alert {
+    border: 1px solid var(--tg-border);
+    border-radius: 0.9rem;
+}
+
 @media (max-width: 767.98px) {
+    .tg-calendar-top,
+    .tg-calendar-shell {
+        padding: 0.7rem;
+        border-radius: 0.95rem;
+    }
+
     .tg-calendar-weekdays,
     .tg-calendar-grid {
         gap: 0.25rem;
     }
 
     .tg-day-card {
-        min-height: 68px;
-        padding: 0.3rem;
-        border-radius: 0.55rem;
+        min-height: 72px;
+        padding: 0.28rem;
+        border-radius: 0.6rem;
+        border-top-width: 3px;
     }
 
-    .tg-shift-pill {
-        padding: 0.2rem 0.3rem;
-        font-size: 0.7rem;
+    .tg-day-number {
+        min-width: 1.35rem;
+        height: 1.35rem;
+        font-size: 0.76rem;
+    }
+
+    .tg-shift-badge {
+        padding: 0.24rem 0.24rem;
+        font-size: 0.74rem;
         justify-content: center;
+        border-radius: 0.45rem;
     }
 
     input[type="text"],

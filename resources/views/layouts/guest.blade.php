@@ -14,27 +14,26 @@
         <meta name="apple-mobile-web-app-title" content="Turnoges">
         @vite('resources/js/app.js')
     </head>
-    <body class="d-flex flex-column min-vh-100 justify-content-between">
+    <body class="tg-guest-bg d-flex flex-column min-vh-100 justify-content-between">
         <x-loading-screen />
+
         <main class="container py-5 my-auto">
             <div class="row justify-content-center">
-                <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+                <div class="col-12 col-sm-10 col-md-7 col-lg-4">
                     <div class="text-center mb-4">
                         <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-                            <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="48" height="48">
-                            <span class="fs-2 fw-bold" style="color: #1F2A44; letter-spacing: -0.02em;">Turnoges</span>
+                            <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="42" height="42">
+                            <span class="fs-3 fw-bold" style="color: #1F2A44; letter-spacing: -0.03em;">Turnoges</span>
                         </a>
                     </div>
 
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-4 p-md-5">
-                            {{ $slot }}
-                        </div>
+                    <div class="tg-auth-card p-4 p-md-4">
+                        {{ $slot }}
                     </div>
 
-                    <div class="text-center mt-3 small text-secondary">
+                    <div class="text-center mt-4 small text-secondary">
                         <a href="{{ route('privacy') }}" class="link-secondary text-decoration-none">
-                            Política de Privacidad y Protección de Datos (RGPD)
+                            Privacidad y protección de datos
                         </a>
                     </div>
                 </div>

@@ -63,6 +63,34 @@ enum ShiftType: string
         };
     }
 
+    public function softBackground(): string
+    {
+        return match ($this) {
+            self::MANANA => 'rgba(245, 166, 35, 0.14)',
+            self::TARDE => 'rgba(47, 128, 237, 0.12)',
+            self::NOCHE => 'rgba(224, 122, 95, 0.14)',
+            self::MANANA_TARDE => 'rgba(142, 68, 173, 0.12)',
+            self::TARDE_NOCHE => 'rgba(17, 17, 17, 0.09)',
+            self::NOCHE_MANANA => 'rgba(123, 30, 58, 0.12)',
+            self::LIBRE_CAMBIO => 'rgba(46, 158, 91, 0.13)',
+            self::VACACIONES => 'rgba(240, 98, 146, 0.13)',
+        };
+    }
+
+    public function softBorder(): string
+    {
+        return match ($this) {
+            self::MANANA => 'rgba(245, 166, 35, 0.45)',
+            self::TARDE => 'rgba(47, 128, 237, 0.38)',
+            self::NOCHE => 'rgba(224, 122, 95, 0.45)',
+            self::MANANA_TARDE => 'rgba(142, 68, 173, 0.40)',
+            self::TARDE_NOCHE => 'rgba(17, 17, 17, 0.35)',
+            self::NOCHE_MANANA => 'rgba(123, 30, 58, 0.40)',
+            self::LIBRE_CAMBIO => 'rgba(46, 158, 91, 0.42)',
+            self::VACACIONES => 'rgba(240, 98, 146, 0.42)',
+        };
+    }
+
     public function defaultHours(): float
     {
         return match ($this) {
