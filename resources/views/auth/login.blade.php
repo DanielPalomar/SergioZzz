@@ -1,7 +1,13 @@
 <x-guest-layout>
     <div class="mb-4">
-        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Hola de nuevo</h1>
-        <p class="text-secondary small mb-0">Entra para consultar tus turnos y llevar tus horas al día.</p>
+        <div class="d-flex align-items-center gap-1 mb-3">
+            <span class="badge rounded-pill px-2 py-1" style="background: #F5A623; color: #1F2A44; font-size: 0.7rem;">Mañana</span>
+            <span class="badge rounded-pill px-2 py-1" style="background: #2F80ED; color: #FFFFFF; font-size: 0.7rem;">Tarde</span>
+            <span class="badge rounded-pill px-2 py-1" style="background: #E07A5F; color: #FFFFFF; font-size: 0.7rem;">Noche</span>
+            <span class="badge rounded-pill px-2 py-1" style="background: #2E9E5B; color: #FFFFFF; font-size: 0.7rem;">Cambios</span>
+        </div>
+        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.025em;">Hola de nuevo</h1>
+        <p class="text-secondary small mb-0">Entra para ver tus turnos, anotar cambios y llevar tus horas sin complicarte.</p>
     </div>
 
     @if (session('status'))

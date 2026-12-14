@@ -71,7 +71,7 @@
                             @csrf
 
                             <div class="d-grid gap-2 mb-4">
-                                <label class="p-3 rounded-3 border d-flex align-items-start gap-3" style="cursor: pointer;" :class="scope === 'user_shifts' ? 'border-dark bg-light' : ''">
+                                <label class="p-3 rounded-3 border d-flex align-items-start gap-3" style="cursor: pointer;" :class="scope === 'user_shifts' ? 'border-primary bg-light' : ''">
                                     <input class="form-check-input mt-1" type="radio" name="scope" value="user_shifts" x-model="scope">
                                     <div>
                                         <div class="fw-semibold">Vaciar solo el calendario de una persona</div>
@@ -79,7 +79,7 @@
                                     </div>
                                 </label>
 
-                                <label class="p-3 rounded-3 border d-flex align-items-start gap-3" style="cursor: pointer;" :class="scope === 'all_shifts' ? 'border-dark bg-light' : ''">
+                                <label class="p-3 rounded-3 border d-flex align-items-start gap-3" style="cursor: pointer;" :class="scope === 'all_shifts' ? 'border-primary bg-light' : ''">
                                     <input class="form-check-input mt-1" type="radio" name="scope" value="all_shifts" x-model="scope">
                                     <div>
                                         <div class="fw-semibold">Vaciar todos los turnos (mantener usuarios)</div>

@@ -6,7 +6,7 @@
                 <p class="small text-secondary mb-0">Resumen claro de tus horas, turnos y cambios, listo para descargar en PDF o Excel.</p>
             </div>
 
-            <div class="d-inline-flex p-1 rounded-pill bg-white border gap-1">
+            <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
                 <a
                     href="{{ route('reports.index', ['tab' => 'mensual', 'month' => $monthParam, 'year' => $yearParam]) }}"
                     class="btn btn-sm btn-pill px-3 {{ $tab === 'mensual' ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
@@ -99,7 +99,7 @@
                         @foreach ($monthly['byType'] as $item)
                             @php /** @var \App\Enums\ShiftType $type */ $type = $item['type']; @endphp
                             <div class="col-6 col-md-3">
-                                <div class="p-3 rounded-3 h-100" style="background: {{ $item['count'] > 0 ? $type->softBackground() : '#F8FAFC' }}; border: 1px solid {{ $item['count'] > 0 ? $type->softBorder() : 'rgba(31,42,68,0.06)' }};">
+                                <div class="p-3 rounded-3 h-100" style="background: {{ $item['count'] > 0 ? $type->softBackground() : 'var(--tg-surface-subtle)' }}; border: 1px solid {{ $item['count'] > 0 ? $type->softBorder() : 'var(--tg-border)' }};">
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <span class="tg-shift-swatch" style="background-color: {{ $type->color() }};"></span>
                                         <span class="small fw-semibold">{{ $type->label() }}</span>
@@ -255,7 +255,7 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="fw-semibold text-nowrap" style="min-width: 48px;">{{ rtrim(rtrim(number_format($row['totalHours'], 1, ',', '.'), '0'), ',') }} h</span>
-                                            <div class="progress flex-grow-1" style="height: 6px; background: #EEF2F6;">
+                                            <div class="progress flex-grow-1" style="height: 6px; background: var(--tg-surface-subtle);">
                                                 <div class="progress-bar" role="progressbar" style="width: {{ $pct }}%; background-color: #2F80ED;"></div>
                                             </div>
                                         </div>
@@ -363,7 +363,7 @@
                         <div class="row g-2">
                             @foreach ($swaps['partnerSummary'] as $partnerRow)
                                 <div class="col-12 col-md-4">
-                                    <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex align-items-center justify-content-between gap-2">
+                                    <div class="p-3 rounded-3 tg-subbox d-flex align-items-center justify-content-between gap-2">
                                         <div>
                                             <div class="fw-semibold">{{ $partnerRow['partner'] }}</div>
                                             <div class="small text-secondary">

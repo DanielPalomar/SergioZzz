@@ -9,6 +9,16 @@ import Alpine from 'alpinejs';
 window.bootstrap = { Alert, Collapse, Dropdown, Modal };
 window.Alpine = Alpine;
 
+// Cambio de tema Claro / Oscuro persistido en localStorage
+window.toggleTurnogesTheme = function () {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+        localStorage.setItem('tg_theme', next);
+    } catch (_) {}
+};
+
 // Confirmación modal reutilizada de TicketW
 window.showAppConfirm = function (message, options = {}) {
     return new Promise((resolve) => {
