@@ -43,6 +43,25 @@ class TurnogesFoundationTest extends TestCase
         $admin = $this->createUserWithRole(UserRole::ADMIN);
         $regularUser = $this->createUserWithRole(UserRole::USER);
 
+        $this->assertTrue($admin->can('calendar.view.own'));
+        $this->assertTrue($admin->can('users.manage'));
+        $this->assertTrue($admin->can('backups.manage'));
+        $this->assertTrue($admin->can('audit.view'));
+        $this->assertTrue($admin->can('reports.view.all'));
+        $this->assertTrue($admin->can('settings.manage'));
+        $this->assertTrue($admin->can('system.reset'));
+
+        $this->assertTrue($regularUser->can('calendar.view.own'));
+        $this->assertTrue($regularUser->can('shifts.manage.own'));
+        $this->assertTrue($regularUser->can('swaps.manage.own'));
+        $this->assertTrue($regularUser->can('reports.view.own'));
+        $this->assertFalse($regularUser->can('reports.view.all'));
+        $this->assertFalse($regularUser->can('users.manage'));
+        $this->assertFalse($regularUser->can('backups.manage'));
+        $this->assertFalse($regularUser->can('audit.view'));
+        $this->assertFalse($regularUser->can('settings.manage'));
+        $this->assertFalse($regularUser->can('system.reset'));
+
         $this->actingAs($admin)->get(route('users.index'))->assertOk();
         $this->actingAs($admin)->get(route('backups.index'))->assertOk();
         $this->actingAs($admin)->get(route('audit.index'))->assertOk();
@@ -78,6 +97,53 @@ class TurnogesFoundationTest extends TestCase
             'role' => UserRole::USER->value,
             'is_active' => '1',
         ])->assertSessionHasErrors('role');
+    }
+
+    public function test_public_registration_creates_a_regular_user_and_login_links_to_it(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee(route('register'));
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password_confirmation"', false)
+            ->assertSee('Crear cuenta');
+
+        $this->post(route('register'), [
+            'name' => 'Nueva Persona',
+            'email' => 'nueva@turnoges.test',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'role' => UserRole::ADMIN->value,
+        ])->assertRedirect(route('calendar.index'));
+
+        $user = User::where('email', 'nueva@turnoges.test')->firstOrFail();
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->hasRole(UserRole::USER->value));
+        $this->assertFalse($user->hasRole(UserRole::ADMIN->value));
+        $this->get(route('calendar.index'))->assertOk();
+        $this->assertDatabaseHas('access_logs', [
+            'user_id' => $user->id,
+            'event' => 'register',
+        ]);
+    }
+
+    public function test_public_registration_requires_matching_password_confirmation(): void
+    {
+        $this->post(route('register'), [
+            'name' => 'Nueva Persona',
+            'email' => 'nueva@turnoges.test',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Different123!',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'nueva@turnoges.test',
+        ]);
     }
 
     public function test_calendar_computes_hours_and_enforces_strict_user_isolation(): void
