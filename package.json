@@ -15,6 +15,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "@fontsource/space-grotesk": "^5.3.1",
         "alpinejs": "^3.17.6",
         "bootstrap": "^5.3.9"
     }

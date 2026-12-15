@@ -3,8 +3,10 @@
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\SystemResetController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +18,15 @@ Route::get('/', function () {
 })->name('home');
 
 Route::view('/privacidad', 'legal.privacy')->name('privacy');
+
+// Modo instalación (solo accesible antes de completar la instalación)
+Route::get('/instalar', [InstallController::class, 'index'])->name('install.index');
+Route::post('/instalar/probar-bd', [InstallController::class, 'testDatabase'])
+    ->middleware('throttle:15,1')
+    ->name('install.test-db');
+Route::post('/instalar', [InstallController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('install.store');
 
 Route::middleware('auth')->group(function (): void {
     // Calendario personal (cada usuario ve únicamente sus propios turnos)
@@ -88,6 +99,14 @@ Route::middleware('auth')->group(function (): void {
             ->name('backups.download');
 
         Route::get('/auditoria', [AuditController::class, 'index'])->name('audit.index');
+
+        Route::get('/sistema/correo', [SmtpSettingsController::class, 'index'])->name('system.smtp.index');
+        Route::post('/sistema/correo', [SmtpSettingsController::class, 'update'])
+            ->middleware('throttle:10,1')
+            ->name('system.smtp.update');
+        Route::post('/sistema/correo/prueba', [SmtpSettingsController::class, 'sendTest'])
+            ->middleware('throttle:5,1')
+            ->name('system.smtp.test');
 
         Route::get('/sistema/reseteo', [SystemResetController::class, 'index'])->name('system.reset.index');
         Route::post('/sistema/reseteo', [SystemResetController::class, 'reset'])

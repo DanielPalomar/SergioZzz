@@ -16,6 +16,8 @@
         'admin_reset_all_shifts' => ['Admin vació todos los turnos', 'tg-pill-danger'],
         'admin_reset_operational' => ['Reseteo operativo del sistema', 'tg-pill-danger'],
         'admin_reset_factory' => ['Reseteo de fábrica completo', 'tg-pill-danger'],
+        'smtp_settings_updated' => ['Configuración SMTP actualizada', 'tg-pill-primary'],
+        'smtp_test_sent' => ['Correo SMTP de prueba enviado', 'tg-pill-success'],
     ];
 
     $moduleLabels = [

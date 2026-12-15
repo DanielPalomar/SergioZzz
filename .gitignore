@@ -20,6 +20,7 @@
 /storage/pail
 /storage/app/backups/*
 !/storage/app/backups/.gitignore
+/storage/app/installed.lock
 /database/*.sqlite
 /docs-originales/turnoges.docx
 /vendor
