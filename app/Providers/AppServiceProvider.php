@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AppSetting;
 use App\Services\CustomTwoFactorAuthenticationProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -57,5 +58,9 @@ class AppServiceProvider extends ServiceProvider
                 ? $rule->mixedCase()
                 : $rule;
         });
+
+        if (! $this->app->runningUnitTests()) {
+            AppSetting::applyMailConfig();
+        }
     }
 }

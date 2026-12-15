@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\AccessLog;
+use App\Models\AppSetting;
 use App\Models\Shift;
 use App\Models\User;
+use App\Services\InstallationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,13 +121,14 @@ class SystemResetController extends Controller
                 ->with('status', "Reseteo operativo completado: {$deletedShifts} turno(s) y {$deletedUsers} usuario(s) eliminados. Solo se mantiene tu cuenta administradora.");
         }
 
-        // scope === 'factory': vacía turnos, usuarios (conservando admin actual), logs y quita installed.lock
+        // scope === 'factory': vacía turnos, usuarios (conservando admin actual), ajustes SMTP, logs y quita installed.lock
         $deletedShifts = 0;
         $deletedUsers = 0;
 
         DB::transaction(function () use ($admin, &$deletedShifts, &$deletedUsers): void {
             $deletedShifts = Shift::query()->delete();
             $deletedUsers = User::query()->where('id', '!=', $admin->id)->delete();
+            AppSetting::query()->delete();
             Activity::query()->delete();
             AccessLog::query()->delete();
 
@@ -136,10 +139,8 @@ class SystemResetController extends Controller
             }
         });
 
-        $lockFile = storage_path('app/installed.lock');
-        if (File::exists($lockFile)) {
-            File::delete($lockFile);
-        }
+        AppSetting::forgetCache();
+        app(InstallationService::class)->markUninstalled();
 
         AccessLog::record($request, 'admin_reset_factory', $admin->id);
 

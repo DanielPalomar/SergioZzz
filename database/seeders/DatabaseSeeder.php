@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\InstallationService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -50,6 +51,10 @@ class DatabaseSeeder extends Seeder
         ])->save();
 
         $admin->syncRoles([$adminRole]);
+
+        if (! app()->runningUnitTests()) {
+            app(InstallationService::class)->markInstalled();
+        }
 
         if ($configuredPassword === '' && $this->command) {
             $this->command->warn("Cuenta admin creada ({$email}). Contraseña temporal generada: {$plainPassword}");

@@ -5,9 +5,15 @@
                 <h1 class="h4 fw-bold mb-0">Reseteo del sistema</h1>
                 <p class="small text-secondary mb-0">Limpia turnos, reinicia cuentas o deja la aplicación lista para empezar de cero.</p>
             </div>
-            <a href="{{ route('backups.export-full') }}" data-no-loading class="btn btn-soft btn-sm px-3">
-                Descargar copia de seguridad antes
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
+                    <a href="{{ route('system.smtp.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">Correo SMTP</a>
+                    <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill btn-dark px-3">Reseteo</a>
+                </div>
+                <a href="{{ route('backups.export-full') }}" data-no-loading class="btn btn-soft btn-sm px-3">
+                    Copia antes
+                </a>
+            </div>
         </div>
     </x-slot>
 
