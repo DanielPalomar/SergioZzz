@@ -7,7 +7,7 @@
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
-                    <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General y BD</a>
+                    <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General</a>
                     <a href="{{ route('system.smtp.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">Correo SMTP</a>
                     <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill btn-dark px-3">Reseteo</a>
                 </div>

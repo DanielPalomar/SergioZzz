@@ -6,7 +6,7 @@
                 <p class="small text-secondary mb-0">Configura el servidor de correo que usará Turnoges para códigos 2FA y recuperación de contraseñas.</p>
             </div>
             <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
-                <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General y BD</a>
+                <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General</a>
                 <a href="{{ route('system.smtp.index') }}" class="btn btn-sm btn-pill btn-dark px-3">Correo SMTP</a>
                 <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">Reseteo</a>
             </div>

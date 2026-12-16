@@ -197,20 +197,18 @@ class SecurityHardeningTest extends TestCase
         }
     }
 
-    public function test_admin_db_test_rejects_malicious_host_format(): void
+    public function test_system_settings_blocks_newline_injection_in_general_fields(): void
     {
         $admin = $this->makeUser(UserRole::ADMIN);
 
         $this->actingAs($admin)
-            ->postJson(route('system.database.test'), [
-                'db_connection' => 'mysql',
-                'db_host' => "127.0.0.1\nAPP_DEBUG=true",
-                'db_port' => 3306,
-                'db_database' => 'turnoges',
-                'db_username' => 'root',
+            ->post(route('system.general.update'), [
+                'app_name' => "Turnoges\nAPP_DEBUG=true",
+                'app_url' => 'https://turnoges.soportetecnico.online',
+                'rgpd_retention_years' => 6,
+                'current_password' => 'Password123!',
             ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('db_host');
+            ->assertSessionHasErrors('app_name');
     }
 
     public function test_email_2fa_toggle_and_email_change_require_password_verification(): void

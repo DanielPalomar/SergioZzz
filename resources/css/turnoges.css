@@ -447,19 +447,13 @@ textarea,
 }
 
 /* ==========================================================================
-   LOGIN / PANTALLAS DE ACCESO (SPLIT-SCREEN MODERNO TURNOGES)
+   LOGIN / PANTALLAS DE ACCESO (CENTRADO MINIMALISTA TURNOGES)
    ========================================================================== */
 .tg-guest-shell {
     min-height: 100vh;
     display: grid;
     grid-template-columns: 1fr;
     background: var(--tg-bg);
-}
-
-@media (min-width: 992px) {
-    .tg-guest-shell {
-        grid-template-columns: 1.05fr 0.95fr;
-    }
 }
 
 .tg-guest-showcase {

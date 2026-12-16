@@ -103,12 +103,6 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/sistema/configuracion/general', [SystemSettingsController::class, 'updateGeneral'])
             ->middleware('throttle:10,1')
             ->name('system.general.update');
-        Route::post('/sistema/configuracion/probar-bd', [SystemSettingsController::class, 'testDatabase'])
-            ->middleware('throttle:15,1')
-            ->name('system.database.test');
-        Route::post('/sistema/configuracion/base-datos', [SystemSettingsController::class, 'updateDatabase'])
-            ->middleware('throttle:5,1')
-            ->name('system.database.update');
 
         Route::get('/sistema/correo', [SmtpSettingsController::class, 'index'])->name('system.smtp.index');
         Route::post('/sistema/correo', [SmtpSettingsController::class, 'update'])

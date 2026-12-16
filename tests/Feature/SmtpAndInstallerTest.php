@@ -97,19 +97,11 @@ class SmtpAndInstallerTest extends TestCase
         // Usuario normal no puede acceder a la vista de configuración del sistema
         $this->actingAs($worker)->get(route('system.general.index'))->assertForbidden();
 
-        // Admin accede a su vista propia de configuración general y BD
+        // Admin accede a su vista propia de configuración general (sin exponer formulario de BD)
         $this->actingAs($admin)
             ->get(route('system.general.index'))
             ->assertOk()
             ->assertSee('Configuración del sistema')
-            ->assertSee('Base de datos');
-
-        // Prueba de conexión BD desde el panel privado de admin
-        $this->actingAs($admin)
-            ->postJson(route('system.database.test'), [
-                'db_connection' => 'sqlite',
-            ])
-            ->assertOk()
-            ->assertJsonPath('ok', true);
+            ->assertDontSee('Actualizar conexión BD');
     }
 }
