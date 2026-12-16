@@ -1,8 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <h1 class="h4 fw-bold mb-0">Copias de seguridad</h1>
-            <p class="small text-secondary mb-0">Guarda un respaldo completo o por persona y restáuralo cuando lo necesites.</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h1 class="h4 fw-bold mb-0">Copias de seguridad</h1>
+                <p class="small text-secondary mb-0">Guarda un respaldo completo o por persona y restáuralo cuando lo necesites.</p>
+            </div>
+            <x-admin-nav />
         </div>
     </x-slot>
 

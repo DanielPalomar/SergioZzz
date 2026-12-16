@@ -6,11 +6,7 @@
                 <p class="small text-secondary mb-0">Limpia turnos, reinicia cuentas o deja la aplicación lista para empezar de cero.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
-                    <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General</a>
-                    <a href="{{ route('system.smtp.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">Correo SMTP</a>
-                    <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill btn-dark px-3">Reseteo</a>
-                </div>
+                <x-admin-nav />
                 <a href="{{ route('backups.export-full') }}" data-no-loading class="btn btn-soft btn-sm px-3">
                     Copia antes
                 </a>
@@ -55,8 +51,8 @@
             </div>
         </div>
 
-        <div class="row g-4">
-            <div class="col-12 col-lg-8">
+        <div class="row">
+            <div class="col-12">
                 <section class="card">
                     <div class="card-body p-4" x-data="{ scope: '{{ old('scope', 'all_shifts') }}' }">
                         <div class="mb-3">
@@ -148,20 +144,6 @@
                                 Ejecutar reseteo
                             </button>
                         </form>
-                    </div>
-                </section>
-            </div>
-
-            <div class="col-12 col-lg-4">
-                <section class="card mb-3">
-                    <div class="card-body p-4">
-                        <h2 class="h6 fw-bold mb-2">Antes de resetear</h2>
-                        <ul class="small text-secondary ps-3 mb-3 lh-lg">
-                            <li>Descarga una copia total JSON desde <strong>Copias</strong> para poder restaurar todo si cambias de opinión.</li>
-                            <li>Tu cuenta administradora actual (<strong>{{ Auth::user()->email }}</strong>) siempre se conserva para que no pierdas el acceso.</li>
-                            <li>Si solo quieres limpiar <strong>tu propio calendario</strong>, puedes hacerlo también desde <a href="{{ route('profile.edit') }}">tu perfil</a>.</li>
-                        </ul>
-                        <a href="{{ route('backups.index') }}" class="btn btn-soft btn-sm w-100">Ir a copias de seguridad</a>
                     </div>
                 </section>
             </div>

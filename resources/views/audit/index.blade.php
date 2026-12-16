@@ -42,10 +42,13 @@
                 <h1 class="h4 fw-bold mb-0">Registro de actividad</h1>
                 <p class="small text-secondary mb-0">Seguimiento claro de accesos, verificaciones y cambios para cumplimiento RGPD.</p>
             </div>
-            <form method="GET" action="{{ route('audit.index') }}" class="d-flex gap-2">
-                <input type="search" name="search" value="{{ $search }}" class="form-control form-control-sm" placeholder="Buscar por persona, acción o IP...">
-                <button type="submit" class="btn btn-soft btn-sm px-3">Filtrar</button>
-            </form>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <x-admin-nav />
+                <form method="GET" action="{{ route('audit.index') }}" class="d-flex gap-2">
+                    <input type="search" name="search" value="{{ $search }}" class="form-control form-control-sm" placeholder="Buscar persona o IP...">
+                    <button type="submit" class="btn btn-soft btn-sm px-3">Filtrar</button>
+                </form>
+            </div>
         </div>
     </x-slot>
 

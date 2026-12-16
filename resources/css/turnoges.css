@@ -315,6 +315,36 @@ textarea,
     flex-shrink: 0;
 }
 
+/* Footer */
+.tg-footer {
+    background: var(--tg-surface);
+    border-top: 1px solid var(--tg-border);
+    margin-top: 2rem;
+}
+
+.tg-footer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.tg-footer-link {
+    color: var(--tg-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.tg-footer-link:hover {
+    color: var(--tg-text);
+}
+
+.tg-footer-bottom {
+    border-top: 1px solid var(--tg-border);
+    font-size: 0.8rem;
+}
+
 .tg-avatar-lg {
     width: 54px;
     height: 54px;

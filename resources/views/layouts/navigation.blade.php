@@ -46,18 +46,8 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link d-inline-flex align-items-center gap-2 {{ request()->routeIs('backups.*') ? 'active' : '' }}" href="{{ route('backups.index') }}">
-                            <span>Copias</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link d-inline-flex align-items-center gap-2 {{ request()->routeIs('audit.*') ? 'active' : '' }}" href="{{ route('audit.index') }}">
-                            <span>Actividad</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link d-inline-flex align-items-center gap-2 {{ request()->routeIs('system.*') ? 'active' : '' }}" href="{{ route('system.general.index') }}">
-                            <span>Ajustes</span>
+                        <a class="nav-link d-inline-flex align-items-center gap-2 {{ request()->routeIs('system.*', 'backups.*', 'audit.*') ? 'active' : '' }}" href="{{ route('system.general.index') }}">
+                            <span>Administración</span>
                         </a>
                     </li>
                 @endrole
