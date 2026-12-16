@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveUser;
-use App\Http\Middleware\EnsureApplicationInstalled;
 use App\Http\Middleware\LogAccessEvent;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
@@ -41,7 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
-        $middleware->prependToGroup('web', EnsureApplicationInstalled::class);
         $middleware->appendToGroup('web', EnsureActiveUser::class);
         $middleware->appendToGroup('web', LogAccessEvent::class);
         $middleware->appendToGroup('web', SecurityHeaders::class);

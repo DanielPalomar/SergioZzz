@@ -197,31 +197,20 @@ class SecurityHardeningTest extends TestCase
         }
     }
 
-    public function test_installer_test_db_rejects_malicious_host_format(): void
+    public function test_admin_db_test_rejects_malicious_host_format(): void
     {
-        $service = app(InstallationService::class);
-        $hadLock = file_exists($service->lockPath());
-        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+        $admin = $this->makeUser(UserRole::ADMIN);
 
-        try {
-            Config::set('app.installer_test_mode', true);
-            $service->markUninstalled();
-
-            $this->postJson(route('install.test-db'), [
+        $this->actingAs($admin)
+            ->postJson(route('system.database.test'), [
                 'db_connection' => 'mysql',
                 'db_host' => "127.0.0.1\nAPP_DEBUG=true",
                 'db_port' => 3306,
                 'db_database' => 'turnoges',
                 'db_username' => 'root',
-            ])->assertUnprocessable()->assertJsonValidationErrors('db_host');
-        } finally {
-            Config::set('app.installer_test_mode', false);
-            if ($hadLock && $originalLock !== null) {
-                file_put_contents($service->lockPath(), $originalLock);
-            } else {
-                $service->markUninstalled();
-            }
-        }
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('db_host');
     }
 
     public function test_email_2fa_toggle_and_email_change_require_password_verification(): void

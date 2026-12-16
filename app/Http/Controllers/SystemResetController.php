@@ -7,11 +7,9 @@ use App\Models\AccessLog;
 use App\Models\AppSetting;
 use App\Models\Shift;
 use App\Models\User;
-use App\Services\InstallationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -140,7 +138,6 @@ class SystemResetController extends Controller
         });
 
         AppSetting::forgetCache();
-        app(InstallationService::class)->markUninstalled();
 
         AccessLog::record($request, 'admin_reset_factory', $admin->id);
 

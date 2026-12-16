@@ -3,16 +3,25 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\AppSetting;
 use App\Models\User;
 use App\Services\InstallationService;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class InstallerFlowTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
+    }
+
     public function test_environment_update_does_not_trigger_a_builtin_server_restart(): void
     {
         $path = storage_path('framework/testing/env-'.Str::uuid());
@@ -44,58 +53,44 @@ class InstallerFlowTest extends TestCase
         }
     }
 
-    public function test_installation_finishes_and_login_page_loads(): void
+    public function test_admin_can_update_general_system_settings_with_password_confirmation(): void
     {
-        $service = app(InstallationService::class);
-        $hadLock = file_exists($service->lockPath());
-        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+        $admin = User::factory()->create([
+            'is_active' => true,
+            'password' => Hash::make('Password123!'),
+        ]);
+        $admin->assignRole(UserRole::ADMIN->value);
 
-        Config::set('app.installer_test_mode', true);
-        Config::set('database.default', 'sqlite');
-        Config::set('database.connections.sqlite.database', ':memory:');
-        Config::set('database.connections.sqlite.url', 'sqlite:/stale-database');
-        $service->markUninstalled();
+        // Sin contraseña actual correcta debe fallar
+        $this->actingAs($admin)
+            ->post(route('system.general.update'), [
+                'app_name' => 'Turnoges Corporativo',
+                'app_url' => 'https://turnoges.soportetecnico.online',
+                'rgpd_retention_years' => 6,
+                'backup_password' => 'ClaveBackupFuerte99!',
+                'current_password' => 'Incorrecta123!',
+            ])
+            ->assertSessionHasErrors('current_password');
 
+        // Con contraseña válida guarda ajustes y cifra la clave de backup en BD
+        $envBackup = file_exists(base_path('.env')) ? file_get_contents(base_path('.env')) : null;
         try {
-            $this->get(route('install.index'))
-                ->assertOk()
-                ->assertSee('database/database.sqlite');
-
-            $service->testDatabaseConnection([
-                'db_connection' => 'sqlite',
-                'db_database' => ':memory:',
-            ]);
-
-            $response = $this->post(route('install.store'), [
-                'app_name' => 'Turnoges',
-                'app_url' => 'http://localhost',
-                'db_connection' => 'sqlite',
-                'db_database' => ':memory:',
-                'admin_name' => 'Administrador inicial',
-                'admin_email' => 'admin@example.test',
-                'admin_password' => 'AdminPassword123',
-                'admin_password_confirmation' => 'AdminPassword123',
-            ]);
-
-            $response->assertRedirect(route('login'));
-            $this->get(route('login'))->assertOk();
-            $this->assertNull(config('database.connections.sqlite.url'));
-
-            $this->assertTrue(Schema::hasTable('users'));
-            $this->assertTrue(
-                User::query()
-                    ->where('email', 'admin@example.test')
-                    ->firstOrFail()
-                    ->hasRole(UserRole::ADMIN->value)
-            );
+            $this->actingAs($admin)
+                ->post(route('system.general.update'), [
+                    'app_name' => 'Turnoges',
+                    'app_url' => 'https://turnoges.soportetecnico.online',
+                    'rgpd_retention_years' => 8,
+                    'backup_password' => 'ClaveBackupFuerte99!',
+                    'current_password' => 'Password123!',
+                ])
+                ->assertRedirect(route('system.general.index'));
         } finally {
-            DB::disconnect('sqlite');
-
-            if ($hadLock && $originalLock !== null) {
-                file_put_contents($service->lockPath(), $originalLock);
-            } else {
-                $service->markUninstalled();
+            if ($envBackup !== null) {
+                file_put_contents(base_path('.env'), $envBackup);
             }
         }
+
+        $this->assertSame('8', AppSetting::getValue('rgpd_retention_years'));
+        $this->assertSame('ClaveBackupFuerte99!', AppSetting::getValue('backup_archive_password'));
     }
 }

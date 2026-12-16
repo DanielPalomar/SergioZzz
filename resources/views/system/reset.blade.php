@@ -7,6 +7,7 @@
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
+                    <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">General y BD</a>
                     <a href="{{ route('system.smtp.index') }}" class="btn btn-sm btn-pill btn-link text-secondary text-decoration-none px-3">Correo SMTP</a>
                     <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill btn-dark px-3">Reseteo</a>
                 </div>
@@ -105,7 +106,7 @@
                                     <input class="form-check-input mt-1" type="radio" name="scope" value="factory" x-model="scope">
                                     <div>
                                         <div class="fw-semibold text-danger">Reseteo de fábrica completo</div>
-                                        <div class="small text-secondary">Elimina turnos, otras cuentas, historial de actividad/accesos y limpia el estado de instalación para volver a empezar desde cero.</div>
+                                        <div class="small text-secondary">Elimina turnos, otras cuentas, ajustes personalizados e historial de actividad/accesos para volver a empezar limpio conservando tu cuenta administradora.</div>
                                     </div>
                                 </label>
                             </div>
