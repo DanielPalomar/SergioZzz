@@ -99,50 +99,18 @@ class TurnogesFoundationTest extends TestCase
         ])->assertSessionHasErrors('role');
     }
 
-    public function test_public_registration_creates_a_regular_user_and_login_links_to_it(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $this->get(route('login'))
-            ->assertOk()
-            ->assertSee(route('register'));
-
-        $this->get(route('register'))
-            ->assertOk()
-            ->assertSee('name="name"', false)
-            ->assertSee('name="email"', false)
-            ->assertSee('name="password_confirmation"', false)
-            ->assertSee('Crear cuenta');
-
-        $this->post(route('register'), [
-            'name' => 'Nueva Persona',
-            'email' => 'nueva@turnoges.test',
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
+            'name' => 'Intruso',
+            'email' => 'intruso@turnoges.test',
             'password' => 'Secret123!',
             'password_confirmation' => 'Secret123!',
-            'role' => UserRole::ADMIN->value,
-        ])->assertRedirect(route('calendar.index'));
-
-        $user = User::where('email', 'nueva@turnoges.test')->firstOrFail();
-
-        $this->assertAuthenticatedAs($user);
-        $this->assertTrue($user->hasRole(UserRole::USER->value));
-        $this->assertFalse($user->hasRole(UserRole::ADMIN->value));
-        $this->get(route('calendar.index'))->assertOk();
-        $this->assertDatabaseHas('access_logs', [
-            'user_id' => $user->id,
-            'event' => 'register',
-        ]);
-    }
-
-    public function test_public_registration_requires_matching_password_confirmation(): void
-    {
-        $this->post(route('register'), [
-            'name' => 'Nueva Persona',
-            'email' => 'nueva@turnoges.test',
-            'password' => 'Secret123!',
-            'password_confirmation' => 'Different123!',
-        ])->assertSessionHasErrors('password');
+        ])->assertNotFound();
 
         $this->assertDatabaseMissing('users', [
-            'email' => 'nueva@turnoges.test',
+            'email' => 'intruso@turnoges.test',
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ShiftType;
 use App\Enums\UserRole;
+use App\Models\AccessLog;
 use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -146,14 +147,14 @@ class BackupController extends Controller
         $this->authorizeAdmin($request);
 
         $validated = $request->validate([
-            'backup_file' => ['required', 'file', 'mimes:json,txt', 'max:20480'],
+            'backup_file' => ['required', 'file', 'extensions:json', 'max:20480'],
             'replace_existing_shifts' => ['nullable', 'boolean'],
         ]);
 
         $raw = file_get_contents($validated['backup_file']->getRealPath());
-        $decoded = json_decode((string) $raw, true);
+        $decoded = json_decode((string) $raw, true, 512);
 
-        if (! is_array($decoded) || ($decoded['schema'] ?? null) !== 'turnoges-backup-v1' || ! isset($decoded['users']) || ! is_array($decoded['users'])) {
+        if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded) || ($decoded['schema'] ?? null) !== 'turnoges-backup-v1' || ! isset($decoded['users']) || ! is_array($decoded['users'])) {
             return redirect()->route('backups.index')->withErrors([
                 'backup' => 'El archivo no corresponde a un backup válido de Turnoges.',
             ]);
@@ -194,10 +195,8 @@ class BackupController extends Controller
                         ]);
                         $user->forceFill(['email_verified_at' => now()])->save();
 
-                        $roleName = in_array($userData['role'] ?? UserRole::USER->value, UserRole::values(), true)
-                            ? $userData['role']
-                            : UserRole::USER->value;
-                        $user->syncRoles(Role::findOrCreate($roleName, 'web'));
+                        // Por seguridad, nunca crear nuevos administradores desde un archivo externo
+                        $user->syncRoles(Role::findOrCreate(UserRole::USER->value, 'web'));
                     }
 
                     $restoredUsers++;
@@ -263,6 +262,8 @@ class BackupController extends Controller
                 'backup' => 'Ocurrió un error al restaurar la copia de seguridad. No se aplicaron cambios parciales.',
             ]);
         }
+
+        AccessLog::record($request, 'backup_restored', $request->user()->id);
 
         return redirect()
             ->route('backups.index')

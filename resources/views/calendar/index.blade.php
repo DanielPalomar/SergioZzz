@@ -432,6 +432,8 @@
 
                 const topBadge = btn.querySelector('[data-slot-top-badge]');
                 const bodySlot = btn.querySelector('[data-slot-body]');
+                topBadge.replaceChildren();
+                bodySlot.replaceChildren();
 
                 if (day.shift) {
                     const s = day.shift;
@@ -441,39 +443,70 @@
                     btn.style.setProperty('--day-fg', s.textColor);
 
                     if (s.hours > 0) {
-                        topBadge.innerHTML = `<span class="md-day-hours d-none d-md-inline">${formatHours(s.hours)}h</span>`;
+                        const hoursSpan = document.createElement('span');
+                        hoursSpan.className = 'md-day-hours d-none d-md-inline';
+                        hoursSpan.textContent = `${formatHours(s.hours)}h`;
+                        topBadge.appendChild(hoursSpan);
                     } else if (day.isToday) {
-                        topBadge.innerHTML = `<span class="md-today-pill d-none d-md-inline">Hoy</span>`;
-                    } else {
-                        topBadge.innerHTML = '';
+                        const todaySpan = document.createElement('span');
+                        todaySpan.className = 'md-today-pill d-none d-md-inline';
+                        todaySpan.textContent = 'Hoy';
+                        topBadge.appendChild(todaySpan);
                     }
 
-                    let metaHtml = '';
+                    const labelDiv = document.createElement('div');
+                    labelDiv.className = 'md-day-label text-truncate';
+
+                    const shortSpan = document.createElement('span');
+                    shortSpan.className = 'd-md-none';
+                    shortSpan.textContent = s.shortCode;
+
+                    const fullSpan = document.createElement('span');
+                    fullSpan.className = 'd-none d-md-inline';
+                    fullSpan.textContent = s.label;
+
+                    labelDiv.appendChild(shortSpan);
+                    labelDiv.appendChild(fullSpan);
+                    bodySlot.appendChild(labelDiv);
+
                     if (s.is_swap || s.notes) {
-                        const swapTxt = s.is_swap
-                            ? `<span class="text-truncate">⇄ ${s.swap_partner_name ? s.swap_partner_name.trim().split(' ')[0] : 'Cambio'}</span>`
-                            : '';
-                        const noteTxt = s.notes ? `<span title="Tiene nota">· nota</span>` : '';
-                        metaHtml = `<div class="md-day-meta d-none d-md-flex text-truncate">${swapTxt}${noteTxt}</div>`;
-                    }
+                        const metaDiv = document.createElement('div');
+                        metaDiv.className = 'md-day-meta d-none d-md-flex text-truncate';
 
-                    bodySlot.innerHTML = `
-                        <div class="md-day-label text-truncate">
-                            <span class="d-md-none">${s.shortCode}</span>
-                            <span class="d-none d-md-inline">${s.label}</span>
-                        </div>
-                        ${metaHtml}
-                    `;
+                        if (s.is_swap) {
+                            const swapSpan = document.createElement('span');
+                            swapSpan.className = 'text-truncate';
+                            const firstPartner = s.swap_partner_name ? s.swap_partner_name.trim().split(' ')[0] : 'Cambio';
+                            swapSpan.textContent = `⇄ ${firstPartner}`;
+                            metaDiv.appendChild(swapSpan);
+                        }
+
+                        if (s.notes) {
+                            const noteSpan = document.createElement('span');
+                            noteSpan.title = 'Tiene nota';
+                            noteSpan.textContent = '· nota';
+                            metaDiv.appendChild(noteSpan);
+                        }
+
+                        bodySlot.appendChild(metaDiv);
+                    }
                 } else {
                     btn.classList.remove('has-shift');
                     btn.dataset.shiftType = '';
                     btn.style.removeProperty('--day-bg');
                     btn.style.removeProperty('--day-fg');
 
-                    topBadge.innerHTML = day.isToday
-                        ? `<span class="md-today-pill d-none d-md-inline">Hoy</span>`
-                        : '';
-                    bodySlot.innerHTML = `<span class="md-day-empty-plus d-none d-md-inline">+ Añadir</span>`;
+                    if (day.isToday) {
+                        const todaySpan = document.createElement('span');
+                        todaySpan.className = 'md-today-pill d-none d-md-inline';
+                        todaySpan.textContent = 'Hoy';
+                        topBadge.appendChild(todaySpan);
+                    }
+
+                    const emptySpan = document.createElement('span');
+                    emptySpan.className = 'md-day-empty-plus d-none d-md-inline';
+                    emptySpan.textContent = '+ Añadir';
+                    bodySlot.appendChild(emptySpan);
                 }
 
                 btn.classList.remove('is-pulse');

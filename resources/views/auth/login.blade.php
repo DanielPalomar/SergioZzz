@@ -70,9 +70,4 @@
 
         <button type="submit" class="btn btn-dark w-100 py-2">Entrar a mi calendario</button>
     </form>
-
-    <div class="text-center mt-4 pt-3 border-top small text-secondary">
-        ¿Aún no tienes cuenta?
-        <a href="{{ route('register') }}" class="fw-semibold text-decoration-none">Regístrate</a>
-    </div>
 </x-guest-layout>

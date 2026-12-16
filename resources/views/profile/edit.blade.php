@@ -129,11 +129,18 @@
 
                             <div class="mb-3">
                                 <label for="name" class="form-label small fw-semibold">Nombre</label>
-                                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" class="form-control" required>
+                                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" class="form-control @error('name') is-invalid @enderror" required>
+                                <x-input-error :messages="$errors->get('name')" />
                             </div>
                             <div class="mb-3">
                                 <label for="email" class="form-label small fw-semibold">Correo electrónico</label>
-                                <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" class="form-control" required>
+                                <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" class="form-control @error('email') is-invalid @enderror" required>
+                                <x-input-error :messages="$errors->get('email')" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="profile_current_password" class="form-label small fw-semibold">Contraseña actual <span class="text-secondary fw-normal">(solo si cambias el correo)</span></label>
+                                <input id="profile_current_password" name="current_password" type="password" class="form-control form-control-sm @error('current_password') is-invalid @enderror" autocomplete="current-password">
+                                <x-input-error :messages="$errors->get('current_password')" />
                             </div>
                             <button type="submit" class="btn btn-dark btn-sm px-4">Guardar cambios</button>
                         </form>

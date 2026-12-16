@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 use PDO;
 use RuntimeException;
 use Spatie\Permission\Models\Role;
@@ -97,7 +98,11 @@ class InstallationService
         $driver = (string) ($db['db_connection'] ?? 'mysql');
 
         if ($driver === 'sqlite') {
-            $sqlitePath = (string) ($db['db_database'] ?: database_path('database.sqlite'));
+            // Nunca permitir rutas SQLite arbitrarias desde input del usuario
+            $sqlitePath = (app()->runningUnitTests() && ($db['db_database'] ?? null) === ':memory:')
+                ? ':memory:'
+                : database_path('database.sqlite');
+
             if ($sqlitePath !== ':memory:') {
                 $dir = dirname($sqlitePath);
                 if (! File::isDirectory($dir)) {
@@ -148,7 +153,7 @@ class InstallationService
                 'DB_HOST' => $driver === 'mysql' ? (string) ($data['db_host'] ?? '127.0.0.1') : '127.0.0.1',
                 'DB_PORT' => $driver === 'mysql' ? (string) ($data['db_port'] ?? '3306') : '3306',
                 'DB_DATABASE' => $driver === 'sqlite'
-                    ? (string) ($data['db_database'] ?: database_path('database.sqlite'))
+                    ? database_path('database.sqlite')
                     : (string) $data['db_database'],
                 'DB_USERNAME' => $driver === 'mysql' ? (string) ($data['db_username'] ?? '') : '',
                 'DB_PASSWORD' => $driver === 'mysql' ? (string) ($data['db_password'] ?? '') : '',
@@ -176,8 +181,11 @@ class InstallationService
             Config::set('database.connections.mysql.database', (string) $data['db_database']);
             Config::set('database.connections.mysql.username', (string) ($data['db_username'] ?? ''));
             Config::set('database.connections.mysql.password', (string) ($data['db_password'] ?? ''));
-        } elseif (! empty($data['db_database'])) {
-            Config::set('database.connections.sqlite.database', (string) $data['db_database']);
+        } else {
+            $sqliteTarget = (app()->runningUnitTests() && ($data['db_database'] ?? null) === ':memory:')
+                ? ':memory:'
+                : database_path('database.sqlite');
+            Config::set('database.connections.sqlite.database', $sqliteTarget);
         }
 
         DB::purge($driver);
@@ -260,6 +268,10 @@ class InstallationService
 
     private function formatEnvValue(string $value): string
     {
+        if (preg_match('/[\r\n\0]/', $value) === 1) {
+            throw new InvalidArgumentException('Los valores de configuración no pueden contener saltos de línea ni bytes nulos.');
+        }
+
         if ($value === '') {
             return '';
         }
