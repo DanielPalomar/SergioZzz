@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useBootstrapFive();
 
-        if ($this->app->environment('production') || request()->header('X-Forwarded-Proto') === 'https') {
+        if ($this->app->environment('production') || request()->isSecure()) {
             URL::forceScheme('https');
         }
 

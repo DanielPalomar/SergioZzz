@@ -31,19 +31,26 @@ Route::post('/instalar', [InstallController::class, 'store'])
 Route::middleware('auth')->group(function (): void {
     // Calendario personal (cada usuario ve únicamente sus propios turnos)
     Route::get('/calendario', [CalendarController::class, 'index'])->name('calendar.index');
-    Route::post('/calendario/turnos', [CalendarController::class, 'upsert'])->name('calendar.shifts.upsert');
+    Route::post('/calendario/turnos', [CalendarController::class, 'upsert'])
+        ->middleware('throttle:60,1')
+        ->name('calendar.shifts.upsert');
     Route::post('/calendario/turnos/{shift}/saldar', [CalendarController::class, 'settleSwap'])
+        ->middleware('throttle:60,1')
         ->name('calendar.shifts.settle');
-    Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])->name('calendar.shifts.destroy');
+    Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])
+        ->middleware('throttle:60,1')
+        ->name('calendar.shifts.destroy');
 
     // Informes personales (mensual, anual y turnos cambiados + PDF/Excel)
     Route::get('/informes', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/informes/mensual/pdf', [ReportController::class, 'monthlyPdf'])->name('reports.monthly.pdf');
-    Route::get('/informes/mensual/excel', [ReportController::class, 'monthlyExcel'])->name('reports.monthly.excel');
-    Route::get('/informes/anual/pdf', [ReportController::class, 'annualPdf'])->name('reports.annual.pdf');
-    Route::get('/informes/anual/excel', [ReportController::class, 'annualExcel'])->name('reports.annual.excel');
-    Route::get('/informes/cambios/pdf', [ReportController::class, 'swapsPdf'])->name('reports.swaps.pdf');
-    Route::get('/informes/cambios/excel', [ReportController::class, 'swapsExcel'])->name('reports.swaps.excel');
+    Route::middleware('throttle:20,1')->group(function (): void {
+        Route::get('/informes/mensual/pdf', [ReportController::class, 'monthlyPdf'])->name('reports.monthly.pdf');
+        Route::get('/informes/mensual/excel', [ReportController::class, 'monthlyExcel'])->name('reports.monthly.excel');
+        Route::get('/informes/anual/pdf', [ReportController::class, 'annualPdf'])->name('reports.annual.pdf');
+        Route::get('/informes/anual/excel', [ReportController::class, 'annualExcel'])->name('reports.annual.excel');
+        Route::get('/informes/cambios/pdf', [ReportController::class, 'swapsPdf'])->name('reports.swaps.pdf');
+        Route::get('/informes/cambios/excel', [ReportController::class, 'swapsExcel'])->name('reports.swaps.excel');
+    });
 
     // Alias /dashboard -> /calendario
     Route::get('/dashboard', fn () => redirect()->route('calendar.index'))->name('dashboard');
@@ -52,7 +59,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/perfil/2fa-email', [ProfileController::class, 'toggleEmailTwoFactor'])
-        ->middleware('throttle:6,1')
+        ->middleware(['password.confirm', 'throttle:6,1'])
         ->name('profile.two-factor-email.toggle');
     Route::post('/perfil/2fa-app/iniciar', [ProfileController::class, 'twoFactorStart'])
         ->middleware(['password.confirm', 'throttle:6,1'])

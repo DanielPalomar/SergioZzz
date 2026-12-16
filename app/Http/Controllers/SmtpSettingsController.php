@@ -96,7 +96,7 @@ class SmtpSettingsController extends Controller
 
             return redirect()
                 ->route('system.smtp.index')
-                ->with('error', 'No se pudo enviar el correo de prueba: '.$exception->getMessage());
+                ->with('error', 'No se pudo enviar el correo de prueba. Revisa el servidor, puerto, cifrado, credenciales SMTP o consulta el registro de la aplicación.');
         }
     }
 

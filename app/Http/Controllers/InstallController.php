@@ -6,6 +6,7 @@ use App\Services\InstallationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -41,11 +42,11 @@ class InstallController extends Controller
 
         $validated = $request->validate([
             'db_connection' => ['required', Rule::in(['mysql', 'sqlite'])],
-            'db_host' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_host' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9.\-:]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
             'db_port' => ['nullable', 'integer', 'min:1', 'max:65535', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_database' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_username' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_password' => ['nullable', 'string', 'max:255'],
+            'db_database' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_username' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_password' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]*$/'],
         ]);
 
         try {
@@ -56,9 +57,11 @@ class InstallController extends Controller
                 'message' => 'Conexión a la base de datos verificada correctamente.',
             ]);
         } catch (Throwable $exception) {
+            Log::warning('Error probando conexión BD durante /instalar', ['error' => $exception->getMessage()]);
+
             return response()->json([
                 'ok' => false,
-                'message' => 'No se pudo conectar: '.$exception->getMessage(),
+                'message' => 'No se pudo conectar con la base de datos. Revisa host, puerto, nombre de BD y credenciales.',
             ], 422);
         }
     }
@@ -68,15 +71,15 @@ class InstallController extends Controller
         abort_if($this->installation->isInstalled(), 404);
 
         $validated = $request->validate([
-            'app_name' => ['required', 'string', 'max:100'],
-            'app_url' => ['required', 'url', 'max:255'],
+            'app_name' => ['required', 'string', 'max:100', 'regex:/^[^\r\n\0]+$/'],
+            'app_url' => ['required', 'url', 'max:255', 'regex:/^[^\r\n\0]+$/'],
             'db_connection' => ['required', Rule::in(['mysql', 'sqlite'])],
-            'db_host' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_host' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9.\-:]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
             'db_port' => ['nullable', 'integer', 'min:1', 'max:65535', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_database' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_username' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('db_connection') === 'mysql')],
-            'db_password' => ['nullable', 'string', 'max:255'],
-            'backup_password' => ['nullable', 'string', 'min:8', 'max:120'],
+            'db_database' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_username' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]+$/', Rule::requiredIf($request->input('db_connection') === 'mysql')],
+            'db_password' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]*$/'],
+            'backup_password' => ['nullable', 'string', 'min:8', 'max:120', 'regex:/^[^\r\n\0]+$/'],
             'admin_name' => ['required', 'string', 'max:255'],
             'admin_email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'admin_password' => ['required', 'string', Password::defaults(), 'confirmed'],
@@ -90,9 +93,11 @@ class InstallController extends Controller
                 ->route('login')
                 ->with('status', 'Turnoges se ha instalado correctamente. Ya puedes entrar en modo operativo con tu cuenta de administrador.');
         } catch (Throwable $exception) {
+            Log::error('Error durante la instalación web de Turnoges', ['error' => $exception->getMessage()]);
+
             return back()
                 ->withInput($request->except(['db_password', 'admin_password', 'admin_password_confirmation', 'backup_password']))
-                ->withErrors(['install' => 'No se pudo completar la instalación: '.$exception->getMessage()]);
+                ->withErrors(['install' => 'No se pudo completar la instalación. Revisa los datos de conexión y los permisos de escritura del servidor.']);
         }
     }
 }

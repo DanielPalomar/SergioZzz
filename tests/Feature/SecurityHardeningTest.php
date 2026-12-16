@@ -4,12 +4,16 @@ namespace Tests\Feature;
 
 use App\Enums\ShiftType;
 use App\Enums\UserRole;
+use App\Models\AccessLog;
 use App\Models\Shift;
 use App\Models\User;
+use App\Services\InstallationService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
@@ -45,7 +49,10 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        $this->assertStringContainsString("default-src 'self'", (string) $response->headers->get('Content-Security-Policy'));
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringNotContainsString('fonts.googleapis.com', $csp);
+        $this->assertStringNotContainsString('fonts.gstatic.com', $csp);
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
@@ -139,5 +146,172 @@ class SecurityHardeningTest extends TestCase
         $this->actingAs($worker)
             ->get(route('reports.monthly.excel', ['month' => '2026-12']))
             ->assertOk();
+    }
+
+    public function test_calendar_prevents_dom_xss_and_escapes_swap_partner_name(): void
+    {
+        $calendarBlade = file_get_contents(resource_path('views/calendar/index.blade.php'));
+        $this->assertIsString($calendarBlade);
+        $this->assertStringNotContainsString('.innerHTML', $calendarBlade);
+
+        $worker = $this->makeUser(UserRole::USER);
+        $xssPayload = '<img src=x onerror=alert(1)>';
+
+        Shift::create([
+            'user_id' => $worker->id,
+            'date' => '2026-12-12',
+            'shift_type' => ShiftType::MANANA,
+            'hours' => 7.0,
+            'is_swap' => true,
+            'swap_partner_name' => $xssPayload,
+            'swap_direction' => 'owed_to_me',
+        ]);
+
+        $response = $this->actingAs($worker)->get(route('calendar.index', ['month' => '2026-12']));
+        $response->assertOk();
+        $response->assertDontSee($xssPayload, false);
+    }
+
+    public function test_config_does_not_define_hardcoded_default_admin_password(): void
+    {
+        $appConfigSource = file_get_contents(config_path('app.php'));
+        $this->assertIsString($appConfigSource);
+        $this->assertStringNotContainsString('Admin12345!', $appConfigSource);
+    }
+
+    public function test_installer_blocks_env_newline_injection_and_invalid_db_host(): void
+    {
+        $service = app(InstallationService::class);
+        $hadLock = file_exists($service->lockPath());
+        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            $service->writeEnvValues([
+                'APP_URL' => "http://localhost\nAPP_DEBUG=true",
+            ]);
+        } finally {
+            if ($hadLock && $originalLock !== null) {
+                file_put_contents($service->lockPath(), $originalLock);
+            }
+        }
+    }
+
+    public function test_installer_test_db_rejects_malicious_host_format(): void
+    {
+        $service = app(InstallationService::class);
+        $hadLock = file_exists($service->lockPath());
+        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+
+        try {
+            Config::set('app.installer_test_mode', true);
+            $service->markUninstalled();
+
+            $this->postJson(route('install.test-db'), [
+                'db_connection' => 'mysql',
+                'db_host' => "127.0.0.1\nAPP_DEBUG=true",
+                'db_port' => 3306,
+                'db_database' => 'turnoges',
+                'db_username' => 'root',
+            ])->assertUnprocessable()->assertJsonValidationErrors('db_host');
+        } finally {
+            Config::set('app.installer_test_mode', false);
+            if ($hadLock && $originalLock !== null) {
+                file_put_contents($service->lockPath(), $originalLock);
+            } else {
+                $service->markUninstalled();
+            }
+        }
+    }
+
+    public function test_email_2fa_toggle_and_email_change_require_password_verification(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+        $originalEmail = $worker->email;
+
+        // 1. Toggle de 2FA por correo sin confirmar contraseña redirige a /confirm-password
+        $this->actingAs($worker)
+            ->post(route('profile.two-factor-email.toggle'))
+            ->assertRedirect(route('password.confirm'));
+
+        $this->assertFalse((bool) $worker->fresh()->two_factor_email_enabled);
+
+        // Con confirmación de contraseña reciente sí permite activar 2FA por correo
+        $this->actingAs($worker)
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->post(route('profile.two-factor-email.toggle'))
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertTrue((bool) $worker->fresh()->two_factor_email_enabled);
+
+        // 2. Cambiar solo el nombre funciona sin contraseña actual
+        $this->actingAs($worker)
+            ->patch(route('profile.update'), [
+                'name' => 'Nombre Actualizado',
+                'email' => $originalEmail,
+            ])
+            ->assertRedirect(route('profile.edit'));
+        $this->assertSame('Nombre Actualizado', $worker->fresh()->name);
+
+        // 3. Cambiar el correo sin contraseña actual falla
+        $this->actingAs($worker)
+            ->patch(route('profile.update'), [
+                'name' => 'Nombre Actualizado',
+                'email' => 'atacante@turnoges.test',
+            ])
+            ->assertSessionHasErrors('current_password');
+        $this->assertSame($originalEmail, $worker->fresh()->email);
+
+        // 4. Cambiar el correo con contraseña actual válida funciona
+        $this->actingAs($worker)
+            ->patch(route('profile.update'), [
+                'name' => 'Nombre Actualizado',
+                'email' => 'nuevo-correo@turnoges.test',
+                'current_password' => 'Password123!',
+            ])
+            ->assertRedirect(route('profile.edit'));
+        $this->assertSame('nuevo-correo@turnoges.test', $worker->fresh()->email);
+    }
+
+    public function test_backup_restore_blocks_txt_extension_prevents_admin_escalation_and_logs_audit(): void
+    {
+        $admin = $this->makeUser(UserRole::ADMIN);
+
+        // Archivo .txt rechazado
+        $txtFile = UploadedFile::fake()->createWithContent('backup.txt', json_encode([
+            'schema' => 'turnoges-backup-v1',
+            'users' => [],
+        ]));
+        $this->actingAs($admin)
+            ->post(route('backups.restore'), ['backup_file' => $txtFile])
+            ->assertSessionHasErrors('backup_file');
+
+        // Incluso si el JSON declara role: admin para un usuario nuevo, nunca se crea como admin
+        $payload = [
+            'schema' => 'turnoges-backup-v1',
+            'users' => [
+                [
+                    'name' => 'Intento Admin',
+                    'email' => 'intento-admin@turnoges.test',
+                    'role' => UserRole::ADMIN->value,
+                    'shifts' => [],
+                ],
+            ],
+        ];
+        $jsonFile = UploadedFile::fake()->createWithContent('escalada.json', json_encode($payload));
+
+        $this->actingAs($admin)
+            ->post(route('backups.restore'), ['backup_file' => $jsonFile])
+            ->assertRedirect(route('backups.index'));
+
+        $created = User::where('email', 'intento-admin@turnoges.test')->firstOrFail();
+        $this->assertTrue($created->hasRole(UserRole::USER->value));
+        $this->assertFalse($created->hasRole(UserRole::ADMIN->value));
+
+        $this->assertTrue(
+            AccessLog::where('user_id', $admin->id)
+                ->where('event', 'backup_restored')
+                ->exists()
+        );
     }
 }

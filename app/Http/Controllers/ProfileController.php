@@ -31,7 +31,7 @@ class ProfileController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $user->fill($request->validated());
+        $user->fill($request->safe()->only(['name', 'email']));
         $user->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');

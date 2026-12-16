@@ -126,7 +126,7 @@ return [
     'initial_admin' => [
         'name' => env('INITIAL_ADMIN_NAME', 'Administrador Turnoges'),
         'email' => env('INITIAL_ADMIN_EMAIL', 'admin@turnoges.local'),
-        'password' => env('INITIAL_ADMIN_PASSWORD', 'Admin12345!'),
+        'password' => env('INITIAL_ADMIN_PASSWORD', ''),
     ],
 
 ];
