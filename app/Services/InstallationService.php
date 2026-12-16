@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\AppSetting;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -98,11 +99,7 @@ class InstallationService
         $driver = (string) ($db['db_connection'] ?? 'mysql');
 
         if ($driver === 'sqlite') {
-            // Nunca permitir rutas SQLite arbitrarias desde input del usuario
-            $sqlitePath = (app()->runningUnitTests() && ($db['db_database'] ?? null) === ':memory:')
-                ? ':memory:'
-                : database_path('database.sqlite');
-
+            $sqlitePath = $this->resolveSqliteDatabase($db);
             if ($sqlitePath !== ':memory:') {
                 $dir = dirname($sqlitePath);
                 if (! File::isDirectory($dir)) {
@@ -138,9 +135,13 @@ class InstallationService
      */
     public function install(array $data, bool $writeEnv = true): User
     {
+        $driver = (string) ($data['db_connection'] ?? config('database.default', 'sqlite'));
+        if ($driver === 'sqlite') {
+            $data['db_database'] = $this->resolveSqliteDatabase($data);
+        }
+
         $this->testDatabaseConnection($data);
 
-        $driver = (string) $data['db_connection'];
         $appName = trim((string) ($data['app_name'] ?? 'Turnoges')) ?: 'Turnoges';
         $appUrl = rtrim(trim((string) ($data['app_url'] ?? config('app.url', 'http://localhost'))), '/');
         $backupPassword = trim((string) ($data['backup_password'] ?? ''));
@@ -150,11 +151,10 @@ class InstallationService
                 'APP_NAME' => $appName,
                 'APP_URL' => $appUrl,
                 'DB_CONNECTION' => $driver,
+                'DB_URL' => '',
                 'DB_HOST' => $driver === 'mysql' ? (string) ($data['db_host'] ?? '127.0.0.1') : '127.0.0.1',
                 'DB_PORT' => $driver === 'mysql' ? (string) ($data['db_port'] ?? '3306') : '3306',
-                'DB_DATABASE' => $driver === 'sqlite'
-                    ? database_path('database.sqlite')
-                    : (string) $data['db_database'],
+                'DB_DATABASE' => (string) $data['db_database'],
                 'DB_USERNAME' => $driver === 'mysql' ? (string) ($data['db_username'] ?? '') : '',
                 'DB_PASSWORD' => $driver === 'mysql' ? (string) ($data['db_password'] ?? '') : '',
             ];
@@ -163,10 +163,15 @@ class InstallationService
                 $envUpdates['BACKUP_ARCHIVE_PASSWORD'] = $backupPassword;
             }
 
-            $this->writeEnvValues($envUpdates);
-
             if (blank(config('app.key'))) {
-                Artisan::call('key:generate', ['--force' => true]);
+                $envUpdates['APP_KEY'] = 'base64:'.base64_encode(
+                    Encrypter::generateKey((string) config('app.cipher'))
+                );
+            }
+
+            $this->writeEnvValues($envUpdates);
+            if (isset($envUpdates['APP_KEY'])) {
+                Config::set('app.key', $envUpdates['APP_KEY']);
             }
         }
 
@@ -174,6 +179,7 @@ class InstallationService
         Config::set('app.name', $appName);
         Config::set('app.url', $appUrl);
         Config::set('database.default', $driver);
+        Config::set("database.connections.{$driver}.url", null);
 
         if ($driver === 'mysql') {
             Config::set('database.connections.mysql.host', (string) ($data['db_host'] ?? '127.0.0.1'));
@@ -181,11 +187,8 @@ class InstallationService
             Config::set('database.connections.mysql.database', (string) $data['db_database']);
             Config::set('database.connections.mysql.username', (string) ($data['db_username'] ?? ''));
             Config::set('database.connections.mysql.password', (string) ($data['db_password'] ?? ''));
-        } else {
-            $sqliteTarget = (app()->runningUnitTests() && ($data['db_database'] ?? null) === ':memory:')
-                ? ':memory:'
-                : database_path('database.sqlite');
-            Config::set('database.connections.sqlite.database', $sqliteTarget);
+        } elseif ($driver === 'sqlite') {
+            Config::set('database.connections.sqlite.database', (string) $data['db_database']);
         }
 
         DB::purge($driver);
@@ -237,6 +240,18 @@ class InstallationService
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveSqliteDatabase(array $data): string
+    {
+        if (app()->runningUnitTests() && ($data['db_database'] ?? null) === ':memory:') {
+            return ':memory:';
+        }
+
+        return database_path('database.sqlite');
+    }
+
+    /**
      * Actualiza pares clave=valor en el archivo .env preservando el resto de líneas.
      *
      * @param  array<string, string>  $pairs
@@ -250,6 +265,10 @@ class InstallationService
         }
 
         $content = File::exists($path) ? File::get($path) : '';
+        $originalContent = $content;
+        $preserveServeTimestamp = $this->shouldPreserveServeTimestamp() && File::exists($path);
+        $originalModifiedAt = $preserveServeTimestamp ? File::lastModified($path) : null;
+        $originalPermissions = $preserveServeTimestamp ? fileperms($path) : false;
 
         foreach ($pairs as $key => $rawValue) {
             $escaped = $this->formatEnvValue($rawValue);
@@ -263,7 +282,46 @@ class InstallationService
             }
         }
 
-        File::put($path, $content);
+        if ($content === $originalContent) {
+            return;
+        }
+
+        if ($preserveServeTimestamp) {
+            // The built-in server restarts on .env timestamp changes and can terminate this request.
+            $temporaryPath = tempnam(dirname($path), '.env-install-');
+            if ($temporaryPath === false) {
+                throw new RuntimeException('No se pudo preparar la actualización segura del archivo .env.');
+            }
+
+            try {
+                if (File::put($temporaryPath, $content) === false) {
+                    throw new RuntimeException('No se pudo escribir el archivo temporal de configuración.');
+                }
+
+                if ($originalPermissions !== false && ! chmod($temporaryPath, $originalPermissions & 0777)) {
+                    throw new RuntimeException('No se pudieron conservar los permisos del archivo .env.');
+                }
+
+                if (! touch($temporaryPath, $originalModifiedAt) || ! rename($temporaryPath, $path)) {
+                    throw new RuntimeException('No se pudo actualizar el archivo .env sin interrumpir el servidor.');
+                }
+            } finally {
+                if (File::exists($temporaryPath)) {
+                    File::delete($temporaryPath);
+                }
+            }
+
+            return;
+        }
+
+        if (File::put($path, $content) === false) {
+            throw new RuntimeException('No se pudo escribir el archivo .env.');
+        }
+    }
+
+    protected function shouldPreserveServeTimestamp(): bool
+    {
+        return PHP_SAPI === 'cli-server';
     }
 
     private function formatEnvValue(string $value): string

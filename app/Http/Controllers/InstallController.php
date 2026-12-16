@@ -30,7 +30,9 @@ class InstallController extends Controller
                 'db_connection' => config('database.default', 'mysql'),
                 'db_host' => config('database.connections.mysql.host', '127.0.0.1'),
                 'db_port' => (string) config('database.connections.mysql.port', '3306'),
-                'db_database' => config('database.default') === 'mysql' ? config('database.connections.mysql.database', '') : '',
+                'db_database' => config('database.default') === 'mysql'
+                    ? config('database.connections.mysql.database', '')
+                    : database_path('database.sqlite'),
                 'db_username' => config('database.connections.mysql.username', ''),
             ],
         ]);
