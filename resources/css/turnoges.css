@@ -531,7 +531,7 @@ textarea,
 }
 
 /* ==========================================================================
-   CALENDARIO MYDUTY — DÍAS LLENOS DE COLOR TURNOGES
+   CALENDARIO TURNOGES — DÍAS A TODO COLOR
    ========================================================================== */
 .md-greeting-bar {
     display: flex;
@@ -600,7 +600,7 @@ textarea,
     gap: 0.48rem;
 }
 
-/* Celda estilo MyDuty: día vacío limpio / día con turno LLENO DE COLOR */
+/* Celda del calendario: día vacío limpio / día con turno a todo color */
 .md-day {
     min-height: 98px;
     border-radius: 1.05rem;
@@ -742,7 +742,7 @@ textarea,
     opacity: 0.75;
 }
 
-/* Dock lateral estilo MyDuty */
+/* Panel lateral interactivo */
 .md-dock-card {
     background: var(--tg-surface);
     border: 1px solid var(--tg-border);

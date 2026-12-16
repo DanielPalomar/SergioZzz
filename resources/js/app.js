@@ -23,7 +23,7 @@ window.toggleTurnogesTheme = function () {
     } catch (_) {}
 };
 
-// Confirmación modal reutilizada de TicketW
+// Confirmación modal
 window.showAppConfirm = function (message, options = {}) {
     return new Promise((resolve) => {
         const modalEl = document.getElementById('globalConfirmModal');
@@ -92,7 +92,7 @@ document.addEventListener('submit', (event) => {
 
 Alpine.start();
 
-// Pantalla de carga y protección contra doble envío (reutilizado de TicketW)
+// Pantalla de carga y protección contra doble envío
 document.addEventListener('DOMContentLoaded', () => {
     const loadingScreen = document.querySelector('[data-loading-screen]');
     if (!loadingScreen) return;

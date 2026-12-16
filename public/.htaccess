@@ -30,7 +30,7 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Cabeceras de seguridad (reutilizadas de TicketW)
+# Cabeceras de seguridad
 <IfModule mod_headers.c>
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-Content-Type-Options "nosniff"

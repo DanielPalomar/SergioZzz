@@ -75,7 +75,7 @@
             </div>
         </section>
 
-        {{-- Calendario lleno de color + Dock lateral estilo MyDuty --}}
+        {{-- Calendario mensual + panel lateral de turnos --}}
         <div class="row g-4 align-items-start mb-4">
             <div class="col-12 col-lg-8">
                 <section class="md-calendar-card">
@@ -186,7 +186,7 @@
                 </section>
             </div>
 
-            {{-- Columna derecha: Dock interactivo estilo MyDuty --}}
+            {{-- Columna derecha: panel interactivo de turnos --}}
             <div class="col-12 col-lg-4">
                 <aside class="md-dock-card p-3 p-md-4">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
