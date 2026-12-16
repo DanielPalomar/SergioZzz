@@ -314,4 +314,40 @@ class SecurityHardeningTest extends TestCase
                 ->exists()
         );
     }
+
+    public function test_password_confirmation_from_post_only_route_redirects_to_profile_without_405(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+
+        // 1. Flujo real desde /perfil al pulsar un botón POST protegido por password.confirm
+        $this->actingAs($worker)
+            ->from(route('profile.edit'))
+            ->post(route('profile.two-factor-email.toggle'))
+            ->assertRedirect(route('password.confirm'));
+
+        $this->actingAs($worker)
+            ->post(route('password.confirm.store'), ['password' => 'Password123!'])
+            ->assertRedirect(route('profile.edit'));
+
+        // 2. Incluso si url.intended apunta directamente a una ruta POST-only, evita el 405 y vuelve al perfil
+        $this->actingAs($worker)
+            ->withSession(['url.intended' => route('profile.two-factor-email.toggle')])
+            ->post(route('password.confirm.store'), ['password' => 'Password123!'])
+            ->assertRedirect(route('profile.edit'));
+    }
+
+    public function test_custom_error_pages_render_in_spanish_for_404_and_403(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+
+        $this->actingAs($worker)
+            ->get('/ruta-que-no-existe-turnoges')
+            ->assertNotFound()
+            ->assertSee('Página no encontrada');
+
+        $this->actingAs($worker)
+            ->get(route('users.index'))
+            ->assertForbidden()
+            ->assertSee('Acceso denegado');
+    }
 }

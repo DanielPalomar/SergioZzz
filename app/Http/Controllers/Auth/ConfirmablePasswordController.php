@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class ConfirmablePasswordController extends Controller
 {
@@ -28,6 +30,19 @@ class ConfirmablePasswordController extends Controller
         }
 
         $request->session()->put('auth.password_confirmed_at', time());
+
+        $intended = $request->session()->get('url.intended');
+        if (is_string($intended) && $intended !== '') {
+            try {
+                Route::getRoutes()->match(Request::create($intended, 'GET'));
+            } catch (Throwable) {
+                $request->session()->forget('url.intended');
+
+                return redirect()
+                    ->route('profile.edit')
+                    ->with('status', 'Contraseña confirmada. Pulsa de nuevo para completar el ajuste de seguridad.');
+            }
+        }
 
         return redirect()->intended(route('calendar.index', absolute: false));
     }

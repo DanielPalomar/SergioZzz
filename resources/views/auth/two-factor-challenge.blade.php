@@ -15,6 +15,10 @@
         <div class="alert alert-success small py-2 px-3 mb-3 text-center" role="alert">
             Código enviado a <strong>{{ $maskedEmail }}</strong> · Caduca en 5 minutos.
         </div>
+    @elseif (session('status') === 'two-factor-email-failed')
+        <div class="alert alert-warning small py-2 px-3 mb-3 text-center" role="alert">
+            No se pudo enviar el correo con el código. Pulsa «Reenviar código» o avisa al administrador para revisar el SMTP.
+        </div>
     @endif
 
     <form method="POST" action="{{ route('two-factor.login.store') }}">

@@ -16,7 +16,7 @@
                     Abre Google Authenticator, Microsoft Authenticator o Contraseñas de Apple, escanea este QR y escribe los 6 dígitos que aparezcan.
                 </p>
 
-                <div class="d-inline-block p-3 bg-white border rounded-4 mb-4">
+                <div class="d-inline-block p-3 border rounded-4 mb-4" style="background: #FFFFFF !important;">
                     {!! $user->twoFactorQrCodeSvg() !!}
                 </div>
 
