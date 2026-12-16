@@ -134,7 +134,7 @@
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label for="db_database" class="form-label small fw-semibold">Base de datos</label>
-                                <input id="db_database" name="db_database" type="text" value="{{ old('db_database', $defaults['db_database']) }}" placeholder="turnoges_db" class="form-control">
+                                <input id="db_database" name="db_database" type="text" value="{{ old('db_database', $defaults['db_database']) }}" placeholder="turnoges_db" class="form-control" x-bind:disabled="driver !== 'mysql'">
                             </div>
                             <div class="col-md-4">
                                 <label for="db_username" class="form-label small fw-semibold">Usuario BD</label>
@@ -145,6 +145,10 @@
                                 <input id="db_password" name="db_password" type="password" class="form-control" autocomplete="new-password">
                             </div>
                         </div>
+                    </div>
+
+                    <div x-show="driver === 'sqlite'" x-cloak class="small text-secondary">
+                        SQLite se guardará en <code>database/database.sqlite</code>.
                     </div>
                 </div>
             </section>
@@ -211,7 +215,9 @@
                         db_connection: document.getElementById('db_connection')?.value,
                         db_host: document.getElementById('db_host')?.value,
                         db_port: document.getElementById('db_port')?.value,
-                        db_database: document.getElementById('db_database')?.value,
+                        db_database: document.getElementById('db_connection')?.value === 'sqlite'
+                            ? undefined
+                            : document.getElementById('db_database')?.value,
                         db_username: document.getElementById('db_username')?.value,
                         db_password: document.getElementById('db_password')?.value,
                     }),
