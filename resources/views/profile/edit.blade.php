@@ -1,26 +1,21 @@
 @php
-    $initials = collect(explode(' ', trim($user->name)))
-        ->filter()
-        ->take(2)
-        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
-        ->implode('') ?: 'U';
+    $cleanName = trim(str_ireplace('Turnoges', '', $user->name)) ?: trim($user->name);
+    $firstName = explode(' ', $cleanName)[0] ?: $user->name;
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <span class="tg-avatar tg-avatar-lg">{{ $initials }}</span>
-                <div>
-                    <h1 class="h4 fw-bold mb-0">{{ $user->name }}</h1>
-                    <p class="small text-secondary mb-0">{{ $user->email }} · {{ $user->isAdmin() ? 'Administrador' : 'Usuario' }}</p>
-                </div>
+            <div>
+                <h1 class="h4 fw-bold mb-1">Hola, {{ $firstName }}</h1>
+                <p class="small text-secondary mb-0">Desde aquí puedes actualizar tus datos, proteger tu cuenta o descargar tu información.</p>
             </div>
-            @if ($user->requiresTwoFactorChallenge())
-                <span class="tg-pill tg-pill-success">Cuenta protegida con 2FA</span>
-            @else
-                <span class="tg-pill">Acceso con contraseña</span>
-            @endif
+            <div class="d-flex align-items-center gap-2">
+                @if ($user->requiresTwoFactorChallenge())
+                    <span class="tg-pill tg-pill-success">Verificación en 2 pasos activa</span>
+                @endif
+                <a href="{{ route('calendar.index') }}" class="btn btn-soft btn-sm px-3">Ir a mi calendario</a>
+            </div>
         </div>
     </x-slot>
 
