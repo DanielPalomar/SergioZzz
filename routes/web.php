@@ -34,16 +34,16 @@ Route::middleware('auth')->group(function (): void {
     // Calendario personal (cada usuario ve únicamente sus propios turnos)
     Route::get('/calendario', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('/calendario/turnos', [CalendarController::class, 'upsert'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:180,1')
         ->name('calendar.shifts.upsert');
     Route::post('/calendario/turnos/{shift}/saldar', [CalendarController::class, 'settleSwap'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:120,1')
         ->name('calendar.shifts.settle');
     Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:180,1')
         ->name('calendar.shifts.destroy');
     Route::post('/calendario/festivos', [CalendarController::class, 'toggleHoliday'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:120,1')
         ->name('calendar.holidays.toggle');
 
     // Informes personales (mensual, anual y turnos cambiados + PDF/Excel)

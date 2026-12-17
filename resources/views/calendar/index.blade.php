@@ -60,6 +60,16 @@
             ] : null,
         ];
     })->values();
+    $shiftTypesMetaJson = collect($shiftTypes)->mapWithKeys(static fn (\App\Enums\ShiftType $t): array => [
+        $t->value => [
+            'shift_type' => $t->value,
+            'label' => $t->label(),
+            'shortCode' => $t->shortCode(),
+            'color' => $t->color(),
+            'textColor' => $t->textColor(),
+            'hours' => $t->defaultHours(),
+        ],
+    ]);
 @endphp
 
 <x-app-layout>
@@ -832,10 +842,15 @@
                 }
             };
 
-            window.mdQuickAssign = async (shiftTypeKey) => {
+            const shiftTypesMeta = @json($shiftTypesMetaJson);
+            const dayVersions = new Map();
+            let shiftRequestQueue = Promise.resolve();
+
+            window.mdQuickAssign = (shiftTypeKey) => {
                 const current = selectedDate;
                 const day = daysMap.get(current);
-                if (!day) return;
+                const meta = shiftTypesMeta[shiftTypeKey];
+                if (!day || !meta) return;
 
                 if (shiftTypeKey === 'libre_cambio') {
                     detailTypeSelect.value = shiftTypeKey;
@@ -846,75 +861,148 @@
                     return;
                 }
 
-                try {
-                    const res = await fetch("{{ route('calendar.shifts.upsert') }}", {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                            'X-Requested-With': 'XMLHttpRequest',
-                        },
-                        body: JSON.stringify({
-                            date: current,
-                            shift_type: shiftTypeKey,
-                            is_swap: shiftTypeKey === 'libre_cambio',
-                            view_month: viewMonth,
-                        }),
-                    });
+                const prevShift = day.shift ? { ...day.shift } : null;
+                const opVersion = (dayVersions.get(current) || 0) + 1;
+                dayVersions.set(current, opVersion);
 
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    day.shift = data.shift;
-                    renderDayCell(current);
-                    updateStatsUi(data.stats);
-                    showQuickFeedback(`Asignado: ${data.shift.label}`);
+                // Actualización optimista + avance inmediato para evitar saltos al pulsar rápido
+                day.shift = {
+                    id: prevShift?.id ?? null,
+                    shift_type: meta.shift_type,
+                    label: meta.label,
+                    shortCode: meta.shortCode,
+                    color: meta.color,
+                    textColor: meta.textColor,
+                    hours: meta.hours,
+                    is_swap: false,
+                    swap_is_primary: false,
+                    swap_partner_name: '',
+                    swap_original_date: '',
+                    swap_original_shift_type: '',
+                    swap_return_date: '',
+                    swap_return_shift_type: '',
+                    swap_direction: 'owed_to_me',
+                    swap_settled: false,
+                    swap_info: null,
+                    notes: prevShift?.notes || '',
+                };
 
-                    if (document.getElementById('autoAdvanceSwitch')?.checked) {
-                        window.mdAdvanceDay(1);
-                    } else {
-                        syncDockForSelected();
-                    }
-                } catch (e) {
-                    console.error(e);
+                renderDayCell(current);
+                showQuickFeedback(`Asignado: ${meta.label}`);
+
+                if (document.getElementById('autoAdvanceSwitch')?.checked) {
+                    window.mdAdvanceDay(1);
+                } else {
+                    syncDockForSelected();
                 }
+
+                // Encolamos las peticiones en orden estricto para evitar condiciones de carrera
+                shiftRequestQueue = shiftRequestQueue.then(async () => {
+                    try {
+                        const res = await fetch("{{ route('calendar.shifts.upsert') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                            body: JSON.stringify({
+                                date: current,
+                                shift_type: shiftTypeKey,
+                                is_swap: false,
+                                view_month: viewMonth,
+                            }),
+                        });
+
+                        if (!res.ok) {
+                            if (dayVersions.get(current) === opVersion) {
+                                day.shift = prevShift;
+                                renderDayCell(current);
+                                if (selectedDate === current) syncDockForSelected();
+                                showQuickFeedback('No se pudo guardar el turno');
+                            }
+                            return;
+                        }
+
+                        const data = await res.json();
+                        if (dayVersions.get(current) === opVersion) {
+                            day.shift = data.shift;
+                            renderDayCell(current);
+                            if (selectedDate === current) syncDockForSelected();
+                        } else if (day.shift && !day.shift.id && data.shift?.id) {
+                            day.shift.id = data.shift.id;
+                        }
+                        updateStatsUi(data.stats);
+                    } catch (e) {
+                        console.error(e);
+                        if (dayVersions.get(current) === opVersion) {
+                            day.shift = prevShift;
+                            renderDayCell(current);
+                            if (selectedDate === current) syncDockForSelected();
+                        }
+                    }
+                });
             };
 
-            window.mdQuickClear = async () => {
+            window.mdQuickClear = () => {
                 const current = selectedDate;
                 const day = daysMap.get(current);
-                if (!day || !day.shift?.id) {
+                if (!day || !day.shift) {
                     if (document.getElementById('autoAdvanceSwitch')?.checked) {
                         window.mdAdvanceDay(1);
                     }
                     return;
                 }
 
-                try {
-                    const res = await fetch(`{{ url('/calendario/turnos') }}/${day.shift.id}?view_month=${encodeURIComponent(viewMonth)}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                            'X-Requested-With': 'XMLHttpRequest',
-                        },
-                    });
+                const prevShift = { ...day.shift };
+                const opVersion = (dayVersions.get(current) || 0) + 1;
+                dayVersions.set(current, opVersion);
 
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    day.shift = null;
-                    renderDayCell(current);
-                    updateStatsUi(data.stats);
-                    showQuickFeedback('Día limpiado');
+                day.shift = null;
+                renderDayCell(current);
+                showQuickFeedback('Día limpiado');
 
-                    if (document.getElementById('autoAdvanceSwitch')?.checked) {
-                        window.mdAdvanceDay(1);
-                    } else {
-                        syncDockForSelected();
-                    }
-                } catch (e) {
-                    console.error(e);
+                if (document.getElementById('autoAdvanceSwitch')?.checked) {
+                    window.mdAdvanceDay(1);
+                } else {
+                    syncDockForSelected();
                 }
+
+                shiftRequestQueue = shiftRequestQueue.then(async () => {
+                    const shiftId = prevShift.id || day.shift?.id;
+                    if (!shiftId) return;
+
+                    try {
+                        const res = await fetch(`{{ url('/calendario/turnos') }}/${shiftId}?view_month=${encodeURIComponent(viewMonth)}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                        });
+
+                        if (!res.ok) {
+                            if (dayVersions.get(current) === opVersion) {
+                                day.shift = prevShift;
+                                renderDayCell(current);
+                                if (selectedDate === current) syncDockForSelected();
+                            }
+                            return;
+                        }
+
+                        const data = await res.json();
+                        updateStatsUi(data.stats);
+                    } catch (e) {
+                        console.error(e);
+                        if (dayVersions.get(current) === opVersion) {
+                            day.shift = prevShift;
+                            renderDayCell(current);
+                            if (selectedDate === current) syncDockForSelected();
+                        }
+                    }
+                });
             };
 
             syncDockForSelected();
