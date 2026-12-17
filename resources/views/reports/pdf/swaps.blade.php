@@ -60,7 +60,9 @@
                 <th>Turno</th>
                 <th>Con quién</th>
                 <th>Día cambiado</th>
+                <th>Turno del cambio</th>
                 <th>Devolución</th>
+                <th>Turno de devolución</th>
                 <th>Estado</th>
                 <th>Notas</th>
             </tr>
@@ -76,12 +78,14 @@
                     </td>
                     <td>{{ $swap->swap_partner_name ?: 'Sin indicar' }}</td>
                     <td>{{ $swap->swap_original_date?->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ $swap->swapOriginalShift?->shift_type->label() ?? '—' }}</td>
                     <td>{{ $swap->swap_return_date?->format('d/m/Y') ?? ($swap->swap_settled ? 'Saldado' : 'Pendiente') }}</td>
+                    <td>{{ $swap->swapReturnShift?->shift_type->label() ?? '—' }}</td>
                     <td>{{ $service->swapStatusLabel($swap) }}</td>
                     <td>{{ $swap->notes ?: '—' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7">No hay cambios de turno registrados para este filtro.</td></tr>
+                <tr><td colspan="9">No hay cambios de turno registrados para este filtro.</td></tr>
             @endforelse
         </tbody>
     </table>

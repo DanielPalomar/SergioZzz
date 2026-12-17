@@ -19,6 +19,7 @@ class ShiftReportService
         $end = $month->copy()->endOfMonth();
 
         $shifts = Shift::query()
+            ->with('swapParent')
             ->where('user_id', $user->id)
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->orderBy('date')
@@ -55,6 +56,7 @@ class ShiftReportService
         $end = Carbon::create($year, 12, 31)->endOfDay();
 
         $shifts = Shift::query()
+            ->with('swapParent')
             ->where('user_id', $user->id)
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->orderBy('date')
@@ -79,6 +81,7 @@ class ShiftReportService
                 'noche' => $monthShifts->where('shift_type', ShiftType::NOCHE)->count(),
                 'dobles' => $monthShifts->filter(fn (Shift $s): bool => $s->shift_type->isDoubleShift())->count(),
                 'libreCambio' => $monthShifts->where('shift_type', ShiftType::LIBRE_CAMBIO)->count(),
+                'libreDisposicion' => $monthShifts->where('shift_type', ShiftType::LIBRE_DISPOSICION)->count(),
                 'vacaciones' => $monthShifts->where('shift_type', ShiftType::VACACIONES)->count(),
             ];
         });
@@ -104,6 +107,7 @@ class ShiftReportService
             'totalShifts' => $shifts->count(),
             'workingDays' => $shifts->where('hours', '>', 0)->count(),
             'vacacionesCount' => $shifts->where('shift_type', ShiftType::VACACIONES)->count(),
+            'libreDisposicionCount' => $shifts->where('shift_type', ShiftType::LIBRE_DISPOSICION)->count(),
             'swapsCount' => $shifts->where('is_swap', true)->count(),
         ];
     }
@@ -114,6 +118,7 @@ class ShiftReportService
     public function swaps(User $user, ?int $year = null, string $status = 'all'): array
     {
         $query = Shift::query()
+            ->with('swapChildren')
             ->where('user_id', $user->id)
             ->where('is_swap', true)
             ->orderByDesc('date');
@@ -127,8 +132,8 @@ class ShiftReportService
 
         $allSwaps = $query->get();
 
-        $pending = $allSwaps->filter(fn (Shift $s): bool => ! $s->swap_settled && $s->swap_return_date === null);
-        $settled = $allSwaps->filter(fn (Shift $s): bool => $s->swap_settled || $s->swap_return_date !== null);
+        $pending = $allSwaps->filter(fn (Shift $s): bool => ! $s->swap_settled && $s->swap_return_date === null && $s->swap_direction !== 'settled');
+        $settled = $allSwaps->filter(fn (Shift $s): bool => $s->swap_settled || $s->swap_return_date !== null || $s->swap_direction === 'settled');
 
         $owedToMe = $pending->filter(fn (Shift $s): bool => ($s->swap_direction ?? 'owed_to_me') !== 'i_owe');
         $iOwe = $pending->filter(fn (Shift $s): bool => $s->swap_direction === 'i_owe');
@@ -164,13 +169,15 @@ class ShiftReportService
             'settledCount' => $settled->count(),
             'owedToMeCount' => $owedToMe->count(),
             'iOweCount' => $iOwe->count(),
+            'owedToMe' => $owedToMe->values(),
+            'iOwe' => $iOwe->values(),
             'partnerSummary' => $partnerSummary,
         ];
     }
 
     public function swapStatusLabel(Shift $shift): string
     {
-        if ($shift->swap_settled || $shift->swap_return_date !== null) {
+        if ($shift->swap_settled || $shift->swap_return_date !== null || $shift->swap_direction === 'settled') {
             return 'Devuelto / Saldado';
         }
 

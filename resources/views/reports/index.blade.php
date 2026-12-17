@@ -239,6 +239,7 @@
                                 <th class="text-center">N</th>
                                 <th class="text-center">Dobles</th>
                                 <th class="text-center">Cambio</th>
+                                <th class="text-center">LD</th>
                                 <th class="text-center pe-4">Vacac.</th>
                             </tr>
                         </thead>
@@ -265,6 +266,7 @@
                                     <td class="text-center">{{ $row['noche'] ?: '·' }}</td>
                                     <td class="text-center">{{ $row['dobles'] ?: '·' }}</td>
                                     <td class="text-center">{{ $row['libreCambio'] ?: '·' }}</td>
+                                    <td class="text-center">{{ $row['libreDisposicion'] ?: '·' }}</td>
                                     <td class="text-center pe-4">{{ $row['vacaciones'] ?: '·' }}</td>
                                 </tr>
                             @endforeach
@@ -279,6 +281,7 @@
                                 <td class="text-center">{{ $annual['months']->sum('noche') }}</td>
                                 <td class="text-center">{{ $annual['months']->sum('dobles') }}</td>
                                 <td class="text-center">{{ $annual['months']->sum('libreCambio') }}</td>
+                                <td class="text-center">{{ $annual['months']->sum('libreDisposicion') }}</td>
                                 <td class="text-center pe-4">{{ $annual['months']->sum('vacaciones') }}</td>
                             </tr>
                         </tfoot>
@@ -393,6 +396,37 @@
                 </section>
             @endif
 
+            <div class="row g-3 mb-4">
+                @foreach ([
+                    ['title' => 'Turnos que te deben', 'items' => $swaps['owedToMe'], 'empty' => 'No tienes turnos pendientes a tu favor.'],
+                    ['title' => 'Turnos que debes', 'items' => $swaps['iOwe'], 'empty' => 'No tienes turnos pendientes que devolver.'],
+                ] as $debtList)
+                    <div class="col-12 col-lg-6">
+                        <section class="card h-100">
+                            <div class="card-header py-3 px-4">
+                                <h2 class="h6 fw-bold mb-0">{{ $debtList['title'] }} <span class="text-secondary">({{ $debtList['items']->count() }})</span></h2>
+                            </div>
+                            <div class="list-group list-group-flush">
+                                @forelse ($debtList['items'] as $swap)
+                                    <div class="list-group-item px-4 py-3">
+                                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                                            <strong>{{ $swap->swap_partner_name ?: 'Sin indicar' }}</strong>
+                                            <span>{{ $swap->swapOriginalShift?->shift_type->label() ?? 'Turno sin asignar' }}</span>
+                                        </div>
+                                        <div class="small text-secondary mt-1">
+                                            Día cambiado: {{ $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha' }}
+                                            · Devolución: {{ $swap->swap_return_date?->format('d/m/Y') ?? 'Pendiente de fecha' }}
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="list-group-item px-4 py-3 small text-secondary">{{ $debtList['empty'] }}</div>
+                                @endforelse
+                            </div>
+                        </section>
+                    </div>
+                @endforeach
+            </div>
+
             <section class="card mb-4 overflow-hidden">
                 <div class="card-header py-3 px-4">
                     <h2 class="h6 fw-bold mb-0">Historial de turnos cambiados ({{ $yearParam }})</h2>
@@ -405,7 +439,9 @@
                                 <th>Turno</th>
                                 <th>Con quién</th>
                                 <th>Día cambiado</th>
+                                <th>Turno del cambio</th>
                                 <th>Cuándo se devolvió</th>
+                                <th>Turno de devolución</th>
                                 <th>Estado</th>
                                 <th class="pe-4">Notas</th>
                             </tr>
@@ -421,6 +457,7 @@
                                     </td>
                                     <td class="fw-medium">{{ $swap->swap_partner_name ?: 'Sin indicar' }}</td>
                                     <td class="text-secondary">{{ $swap->swap_original_date?->format('d/m/Y') ?? '—' }}</td>
+                                    <td>{{ $swap->swapOriginalShift?->shift_type->label() ?? '—' }}</td>
                                     <td>
                                         @if ($swap->swap_return_date)
                                             <span class="fw-semibold">{{ $swap->swap_return_date->format('d/m/Y') }}</span>
@@ -430,8 +467,9 @@
                                             <span class="text-warning fw-semibold">Sin fecha</span>
                                         @endif
                                     </td>
+                                    <td>{{ $swap->swapReturnShift?->shift_type->label() ?? '—' }}</td>
                                     <td>
-                                        @if ($swap->swap_settled || $swap->swap_return_date !== null)
+                                        @if ($swap->swap_settled || $swap->swap_return_date !== null || $swap->swap_direction === 'settled')
                                             <span class="tg-pill tg-pill-success">Devuelto</span>
                                         @elseif ($swap->swap_direction === 'i_owe')
                                             <span class="tg-pill tg-pill-danger">Debo devolverlo</span>
@@ -442,7 +480,7 @@
                                     <td class="pe-4 text-secondary">{{ $swap->notes ?: '—' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="7" class="text-center text-secondary py-5">No hay cambios de turno con estos filtros.</td></tr>
+                                <tr><td colspan="9" class="text-center text-secondary py-5">No hay cambios de turno con estos filtros.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

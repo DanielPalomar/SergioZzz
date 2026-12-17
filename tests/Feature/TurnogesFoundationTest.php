@@ -142,6 +142,13 @@ class TurnogesFoundationTest extends TestCase
             'swap_direction' => 'owed_to_me',
         ])->assertRedirect();
 
+        $this->assertTrue(
+            Shift::query()
+                ->where('user_id', $userA->id)
+                ->whereDate('date', '2026-12-04')
+                ->where('shift_type', ShiftType::LIBRE_CAMBIO->value)
+                ->exists()
+        );
         $this->assertEquals(31.0, (float) $userA->shifts()->sum('hours'));
 
         $shiftOfA = Shift::where('user_id', $userA->id)->firstOrFail();

@@ -73,15 +73,19 @@ class ReportController extends Controller
         $month = Carbon::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'))->locale('es');
         $data = $this->reports->monthly($request->user(), $month);
 
-        $rows = $data['shifts']->map(fn (Shift $shift): array => [
-            'Fecha' => $shift->date->format('d/m/Y'),
-            'Día' => ucfirst($shift->date->locale('es')->translatedFormat('l')),
-            'Turno' => $shift->shift_type->label(),
-            'Horas' => $shift->hours,
-            'Cambio' => $shift->is_swap ? 'Sí' : 'No',
-            'Compañero' => $this->safeSpreadsheetCell($shift->swap_partner_name),
-            'Notas' => $this->safeSpreadsheetCell($shift->notes),
-        ])->all();
+        $rows = $data['shifts']->map(function (Shift $shift): array {
+            $swap = $shift->is_swap ? $shift : $shift->swapParent;
+
+            return [
+                'Fecha' => $shift->date->format('d/m/Y'),
+                'Día' => ucfirst($shift->date->locale('es')->translatedFormat('l')),
+                'Turno' => $shift->shift_type->label(),
+                'Horas' => $shift->hours,
+                'Cambio' => $swap !== null ? 'Sí' : 'No',
+                'Compañero' => $this->safeSpreadsheetCell($swap?->swap_partner_name),
+                'Notas' => $this->safeSpreadsheetCell($shift->notes),
+            ];
+        })->all();
 
         $rows[] = [
             'Fecha' => 'TOTAL MES',
@@ -130,6 +134,7 @@ class ReportController extends Controller
             'Noche (10h)' => $m['noche'],
             'Dobles' => $m['dobles'],
             'Libre por cambio' => $m['libreCambio'],
+            'Libre disposición' => $m['libreDisposicion'],
             'Vacaciones' => $m['vacaciones'],
         ])->all();
 
@@ -142,6 +147,7 @@ class ReportController extends Controller
             'Noche (10h)' => $data['months']->sum('noche'),
             'Dobles' => $data['months']->sum('dobles'),
             'Libre por cambio' => $data['months']->sum('libreCambio'),
+            'Libre disposición' => $data['months']->sum('libreDisposicion'),
             'Vacaciones' => $data['months']->sum('vacaciones'),
         ];
 
@@ -189,7 +195,9 @@ class ReportController extends Controller
             'Tipo' => $shift->shift_type->label(),
             'Compañero/a' => $this->safeSpreadsheetCell($shift->swap_partner_name ?: 'Sin indicar'),
             'Día cambiado' => $shift->swap_original_date?->format('d/m/Y') ?? '—',
+            'Turno del día cambiado' => $shift->swapOriginalShift?->shift_type->label() ?? '—',
             'Cuándo se devolvió' => $shift->swap_return_date?->format('d/m/Y') ?? 'Pendiente',
+            'Turno de devolución' => $shift->swapReturnShift?->shift_type->label() ?? '—',
             'Estado' => $this->reports->swapStatusLabel($shift),
             'Notas' => $this->safeSpreadsheetCell($shift->notes),
         ])->all();
@@ -200,7 +208,9 @@ class ReportController extends Controller
                 'Tipo' => '',
                 'Compañero/a' => '',
                 'Día cambiado' => '',
+                'Turno del día cambiado' => '',
                 'Cuándo se devolvió' => '',
+                'Turno de devolución' => '',
                 'Estado' => '',
                 'Notas' => '',
             ];

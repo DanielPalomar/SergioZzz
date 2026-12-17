@@ -62,7 +62,7 @@
 
         <h2>3. Uso del calendario mensual</h2>
         <ul>
-            <li><strong>Asignación rápida:</strong> selecciona cualquier día del calendario y pulsa el turno deseado en el panel derecho. Si activas <em>Avance auto</em>, el cursor salta al día siguiente automáticamente.</li>
+            <li><strong>Asignación rápida:</strong> selecciona cualquier día del calendario y pulsa el turno deseado en el panel derecho. Al elegir <em>Libre por cambio</em>, se abre el formulario para completar el cambio. Si activas <em>Avance auto</em>, el cursor salta al día siguiente automáticamente.</li>
             <li><strong>Navegación:</strong> usa las flechas o el selector de mes superior para consultar cualquier mes pasado o futuro.</li>
             <li><strong>Resumen en vivo:</strong> la barra superior del calendario actualiza al instante las horas del mes, días con turno, vacaciones acumuladas en el año y cambios pendientes.</li>
             <li><strong>Limpiar día:</strong> selecciona el día y pulsa <em>Limpiar día</em> para quitar el turno asignado.</li>
@@ -70,10 +70,10 @@
 
         <h2>4. Cambios de turno con compañeros</h2>
         <ol>
-            <li>Selecciona el día en el calendario y abre la pestaña <strong>Cambio / Nota</strong>.</li>
-            <li>Activa la casilla <strong>Es un cambio con compañero/a</strong> (se marca sola si eliges <em>Libre por cambio</em>).</li>
-            <li>Indica el <strong>nombre del compañero</strong>, la <strong>fecha del día cambiado</strong> y, si ya está acordada, la <strong>fecha de devolución</strong>.</li>
-            <li>Si el cambio queda <strong>sin fecha de devolución</strong>, elige si <em>Me deben este turno</em> o <em>Debo devolver este turno</em>. Aparecerá en la tabla inferior de <strong>Cambios pendientes</strong>, donde podrás marcarlo como devuelto en un clic (<em>✓ Devuelto hoy</em>).</li>
+            <li>Selecciona el día libre por cambio y abre la pestaña <strong>Cambio / Nota</strong>.</li>
+            <li>Indica el <strong>nombre del compañero</strong>, la fecha y el turno del <strong>día cambiado</strong>. Al guardar, ese turno se asigna automáticamente en el calendario.</li>
+            <li>Si ya hay acuerdo, indica también la fecha y el turno de <strong>devolución</strong>; el turno se asignará en esa fecha.</li>
+            <li>Si todavía no hay devolución, elige si <em>Me deben este turno</em> o <em>Debo devolver este turno</em>. Al seleccionar cualquier día asociado al cambio verás el compañero, los turnos, las fechas y quién debe devolverlo.</li>
         </ol>
 
         <h2>5. Informes y descargas (PDF y Excel)</h2>
@@ -81,7 +81,7 @@
         <ul>
             <li><strong>Mensual:</strong> detalle día a día, reparto por tipo de turno y total de horas del mes elegido.</li>
             <li><strong>Anual:</strong> resumen mes a mes de turnos y horas acumuladas durante todo el año.</li>
-            <li><strong>Turnos cambiados:</strong> listado de cambios con compañero, fecha cambiada, devolución y estado (pendiente o saldado).</li>
+            <li><strong>Turnos cambiados:</strong> listado y resúmenes separados de los turnos que te deben y los que debes devolver, con compañero, turnos, fechas y estado.</li>
         </ul>
 
         <h2>6. Tu cuenta, 2FA por correo y privacidad (RGPD)</h2>

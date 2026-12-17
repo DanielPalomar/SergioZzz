@@ -37,6 +37,7 @@
                 <th class="num">Noche (10h)</th>
                 <th class="num">Dobles</th>
                 <th class="num">Libre cambio</th>
+                <th class="num">LD</th>
                 <th class="num">Vacaciones</th>
             </tr>
         </thead>
@@ -51,6 +52,7 @@
                     <td class="num">{{ $row['noche'] }}</td>
                     <td class="num">{{ $row['dobles'] }}</td>
                     <td class="num">{{ $row['libreCambio'] }}</td>
+                    <td class="num">{{ $row['libreDisposicion'] }}</td>
                     <td class="num">{{ $row['vacaciones'] }}</td>
                 </tr>
             @endforeach
@@ -65,6 +67,7 @@
                 <td class="num">{{ $report['months']->sum('noche') }}</td>
                 <td class="num">{{ $report['months']->sum('dobles') }}</td>
                 <td class="num">{{ $report['months']->sum('libreCambio') }}</td>
+                <td class="num">{{ $report['months']->sum('libreDisposicion') }}</td>
                 <td class="num">{{ $report['months']->sum('vacaciones') }}</td>
             </tr>
         </tfoot>

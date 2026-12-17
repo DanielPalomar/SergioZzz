@@ -9,8 +9,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CalendarController extends Controller
@@ -33,6 +35,7 @@ class CalendarController extends Controller
         $calendarEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
 
         $shifts = Shift::query()
+            ->with(['swapParent.swapChildren', 'swapChildren'])
             ->where('user_id', $user->id)
             ->whereBetween('date', [$calendarStart->toDateString(), $calendarEnd->toDateString()])
             ->orderBy('date')
@@ -54,10 +57,14 @@ class CalendarController extends Controller
             ->first();
 
         $pendingSwaps = Shift::query()
+            ->with('swapChildren')
             ->where('user_id', $user->id)
             ->where('is_swap', true)
             ->where('swap_settled', false)
             ->whereNull('swap_return_date')
+            ->where(function ($query): void {
+                $query->whereNull('swap_direction')->orWhere('swap_direction', '!=', 'settled');
+            })
             ->orderBy('date')
             ->get();
 
@@ -100,13 +107,32 @@ class CalendarController extends Controller
     {
         Gate::authorize('create', Shift::class);
 
+        $requiresSwap = $request->boolean('is_swap')
+            || $request->input('shift_type') === ShiftType::LIBRE_CAMBIO->value;
+
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'shift_type' => ['required', Rule::in(ShiftType::values())],
             'is_swap' => ['nullable', 'boolean'],
             'swap_partner_name' => ['nullable', 'string', 'max:120'],
-            'swap_original_date' => ['nullable', 'date_format:Y-m-d'],
-            'swap_return_date' => ['nullable', 'date_format:Y-m-d'],
+            'swap_original_date' => [
+                'nullable',
+                'date_format:Y-m-d',
+                Rule::requiredIf(fn (): bool => $requiresSwap && filled($request->input('swap_original_shift_type'))),
+            ],
+            'swap_return_date' => [
+                'nullable',
+                'date_format:Y-m-d',
+                Rule::requiredIf(fn (): bool => $requiresSwap && filled($request->input('swap_return_shift_type'))),
+            ],
+            'swap_original_shift_type' => [
+                'nullable',
+                Rule::in(ShiftType::workingValues()),
+            ],
+            'swap_return_shift_type' => [
+                'nullable',
+                Rule::in(ShiftType::workingValues()),
+            ],
             'swap_direction' => ['nullable', Rule::in(['owed_to_me', 'i_owe', 'settled'])],
             'swap_settled' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -115,28 +141,148 @@ class CalendarController extends Controller
         $shiftType = ShiftType::from($validated['shift_type']);
         $isSwap = (bool) ($validated['is_swap'] ?? false) || $shiftType === ShiftType::LIBRE_CAMBIO;
         $swapReturnDate = $isSwap ? ($validated['swap_return_date'] ?? null) : null;
-        $swapSettled = $isSwap ? ((bool) ($validated['swap_settled'] ?? false) || filled($swapReturnDate)) : false;
+        $swapOriginalDate = $isSwap ? ($validated['swap_original_date'] ?? null) : null;
+        $swapOriginalShiftType = $isSwap ? ($validated['swap_original_shift_type'] ?? null) : null;
+        $swapReturnShiftType = $isSwap ? ($validated['swap_return_shift_type'] ?? null) : null;
+        $swapDirection = $isSwap ? ($validated['swap_direction'] ?? null) : null;
+        $swapSettled = $isSwap
+            ? ((bool) ($validated['swap_settled'] ?? false) || filled($swapReturnDate) || $swapDirection === 'settled')
+            : false;
 
         /** @var User $user */
         $user = $request->user();
 
-        $shift = Shift::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'date' => $validated['date'],
-            ],
-            [
-                'shift_type' => $shiftType,
-                'hours' => $shiftType->defaultHours(),
-                'is_swap' => $isSwap,
-                'swap_partner_name' => $isSwap ? ($validated['swap_partner_name'] ?? null) : null,
-                'swap_original_date' => $isSwap ? ($validated['swap_original_date'] ?? null) : null,
-                'swap_return_date' => $swapReturnDate,
-                'swap_direction' => $isSwap ? ($validated['swap_direction'] ?? ($swapSettled ? 'settled' : 'owed_to_me')) : null,
-                'swap_settled' => $swapSettled,
-                'notes' => $validated['notes'] ?? null,
-            ]
-        );
+        if ($swapOriginalDate === $validated['date'] && $swapOriginalShiftType !== null) {
+            throw ValidationException::withMessages([
+                'swap_original_date' => 'El turno del día cambiado debe asignarse en una fecha distinta al día libre por cambio.',
+            ]);
+        }
+
+        if ($swapReturnDate !== null && in_array($swapReturnDate, [$validated['date'], $swapOriginalDate], true)) {
+            throw ValidationException::withMessages([
+                'swap_return_date' => 'La devolución debe tener una fecha distinta al día libre y al día cambiado.',
+            ]);
+        }
+
+        $shift = DB::transaction(function () use (
+            $user,
+            $validated,
+            $shiftType,
+            $isSwap,
+            $swapOriginalDate,
+            $swapOriginalShiftType,
+            $swapReturnDate,
+            $swapReturnShiftType,
+            $swapDirection,
+            $swapSettled
+        ): Shift {
+            $current = Shift::query()
+                ->where('user_id', $user->id)
+                ->whereDate('date', $validated['date'])
+                ->first();
+
+            if ($current?->swap_parent_id !== null && $isSwap) {
+                throw ValidationException::withMessages([
+                    'shift_type' => 'Este turno pertenece a otro cambio. Edita el día libre asociado para modificarlo.',
+                ]);
+            }
+
+            $targetShifts = array_filter([
+                $swapOriginalDate => $swapOriginalShiftType,
+                $swapReturnDate => $swapReturnShiftType,
+            ], static fn (?string $type): bool => $type !== null);
+
+            if ($isSwap) {
+                foreach ($targetShifts as $targetDate => $targetType) {
+                    $existingTarget = Shift::query()
+                        ->where('user_id', $user->id)
+                        ->whereDate('date', $targetDate)
+                        ->first();
+
+                    if ($existingTarget !== null
+                        && $existingTarget->id !== $current?->id
+                        && ($existingTarget->is_swap
+                            || ($existingTarget->swap_parent_id !== null && $existingTarget->swap_parent_id !== $current?->id))) {
+                        throw ValidationException::withMessages([
+                            'swap_original_date' => 'Una de las fechas seleccionadas ya pertenece a otro cambio.',
+                        ]);
+                    }
+                }
+            }
+
+            if ($isSwap) {
+                $shift = Shift::updateOrCreate(
+                    ['user_id' => $user->id, 'date' => $validated['date']],
+                    [
+                        'shift_type' => $shiftType,
+                        'hours' => $shiftType->defaultHours(),
+                        'is_swap' => true,
+                        'swap_partner_name' => $validated['swap_partner_name'] ?? null,
+                        'swap_original_date' => $swapOriginalDate,
+                        'swap_return_date' => $swapReturnDate,
+                        'swap_direction' => $swapDirection ?? ($swapSettled ? 'settled' : 'owed_to_me'),
+                        'swap_settled' => $swapSettled,
+                        'swap_parent_id' => null,
+                        'notes' => $validated['notes'] ?? null,
+                    ]
+                );
+
+                $targetDates = array_keys($targetShifts);
+                $childrenToRemove = Shift::query()->where('swap_parent_id', $shift->id);
+                if ($targetDates !== []) {
+                    $childrenToRemove->whereNotIn('date', $targetDates);
+                }
+                $childrenToRemove->delete();
+
+                foreach ($targetShifts as $targetDate => $targetTypeValue) {
+                    $targetType = ShiftType::from($targetTypeValue);
+                    $existingTarget = Shift::query()
+                        ->where('user_id', $user->id)
+                        ->whereDate('date', $targetDate)
+                        ->first();
+
+                    Shift::updateOrCreate(
+                        ['user_id' => $user->id, 'date' => $targetDate],
+                        [
+                            'shift_type' => $targetType,
+                            'hours' => $targetType->defaultHours(),
+                            'is_swap' => false,
+                            'swap_partner_name' => null,
+                            'swap_original_date' => null,
+                            'swap_return_date' => null,
+                            'swap_direction' => null,
+                            'swap_settled' => false,
+                            'swap_parent_id' => $shift->id,
+                            'notes' => $existingTarget?->notes,
+                        ]
+                    );
+                }
+
+                return $shift;
+            }
+
+            if ($current?->is_swap) {
+                Shift::query()->where('swap_parent_id', $current->id)->delete();
+            }
+
+            return Shift::updateOrCreate(
+                ['user_id' => $user->id, 'date' => $validated['date']],
+                [
+                    'shift_type' => $shiftType,
+                    'hours' => $shiftType->defaultHours(),
+                    'is_swap' => false,
+                    'swap_partner_name' => null,
+                    'swap_original_date' => null,
+                    'swap_return_date' => null,
+                    'swap_direction' => null,
+                    'swap_settled' => false,
+                    'swap_parent_id' => $current?->swap_parent_id,
+                    'notes' => $validated['notes'] ?? null,
+                ]
+            );
+        });
+
+        $shift->load(['swapParent.swapChildren', 'swapChildren']);
 
         $targetMonth = Carbon::createFromFormat('Y-m-d', $validated['date'])->startOfMonth();
 
@@ -179,6 +325,23 @@ class CalendarController extends Controller
         /** @var User $user */
         $user = $request->user();
         $month = $shift->date->copy()->startOfMonth();
+
+        if ($shift->swap_parent_id !== null && $shift->swapParent !== null) {
+            $parent = $shift->swapParent;
+            $changes = [];
+
+            if ($parent->swap_original_date?->toDateString() === $shift->date->toDateString()) {
+                $changes['swap_original_date'] = null;
+            }
+            if ($parent->swap_return_date?->toDateString() === $shift->date->toDateString()) {
+                $changes['swap_return_date'] = null;
+                $changes['swap_settled'] = false;
+            }
+            if ($changes !== []) {
+                $parent->update($changes);
+            }
+        }
+
         $shift->delete();
 
         if ($request->expectsJson()) {
@@ -242,6 +405,16 @@ class CalendarController extends Controller
      */
     private function serializeShift(Shift $shift): array
     {
+        $shift->loadMissing(['swapParent.swapChildren', 'swapChildren']);
+        $swap = $shift->is_swap ? $shift : $shift->swapParent;
+        $changedShift = $swap?->swapOriginalShift;
+        $returnShift = $swap?->swapReturnShift;
+        $partnerName = $swap?->swap_partner_name ?? '';
+        $isPending = $swap !== null
+            && ! $swap->swap_settled
+            && $swap->swap_return_date === null
+            && $swap->swap_direction !== 'settled';
+
         return [
             'id' => $shift->id,
             'date' => $shift->date->toDateString(),
@@ -253,12 +426,27 @@ class CalendarController extends Controller
             'softBg' => $shift->shift_type->softBackground(),
             'softBorder' => $shift->shift_type->softBorder(),
             'hours' => $shift->hours,
-            'is_swap' => (bool) $shift->is_swap,
-            'swap_partner_name' => $shift->swap_partner_name ?? '',
-            'swap_original_date' => $shift->swap_original_date?->toDateString() ?? '',
-            'swap_return_date' => $shift->swap_return_date?->toDateString() ?? '',
-            'swap_direction' => $shift->swap_direction ?? 'owed_to_me',
-            'swap_settled' => (bool) $shift->swap_settled,
+            'is_swap' => $swap !== null,
+            'swap_is_primary' => (bool) $shift->is_swap,
+            'swap_partner_name' => $partnerName,
+            'swap_original_date' => $swap?->swap_original_date?->toDateString() ?? '',
+            'swap_original_shift_type' => $changedShift?->shift_type->value ?? '',
+            'swap_return_date' => $swap?->swap_return_date?->toDateString() ?? '',
+            'swap_return_shift_type' => $returnShift?->shift_type->value ?? '',
+            'swap_direction' => $swap?->swap_direction ?? 'owed_to_me',
+            'swap_settled' => (bool) ($swap?->swap_settled ?? false),
+            'swap_info' => $swap ? [
+                'partner' => $partnerName ?: 'Sin indicar',
+                'changed_date' => $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha',
+                'changed_shift' => $changedShift?->shift_type->label() ?? 'Sin turno asignado',
+                'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Sin fecha',
+                'return_shift' => $returnShift?->shift_type->label() ?? 'Sin turno asignado',
+                'debt' => $isPending
+                    ? ($swap->swap_direction === 'i_owe'
+                        ? 'Debes un turno a '.($partnerName ?: 'tu compañero/a')
+                        : ($partnerName ?: 'Tu compañero/a').' te debe un turno')
+                    : 'Devuelto o saldado',
+            ] : null,
             'notes' => $shift->notes ?? '',
         ];
     }

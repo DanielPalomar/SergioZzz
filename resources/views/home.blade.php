@@ -157,7 +157,11 @@
                                 <span class="tg-preview-tag" style="background: #2F80ED; color: #FFFFFF;">T · 7h</span>
                             </div>
                             <div class="tg-preview-cell">
-                                <span class="tg-preview-num" style="color: #E07A5F;">20</span>
+                                <span class="tg-preview-num">20</span>
+                                <span class="tg-preview-tag" style="background: #64748B; color: #FFFFFF;">LD</span>
+                            </div>
+                            <div class="tg-preview-cell">
+                                <span class="tg-preview-num" style="color: #E07A5F;">21</span>
                                 <span class="tg-preview-tag" style="background: #F06292; color: #FFFFFF;">V</span>
                             </div>
                         </div>
@@ -173,6 +177,9 @@
                             </span>
                             <span class="small text-secondary d-inline-flex align-items-center gap-1">
                                 <span class="tg-shift-swatch" style="background: #2E9E5B;"></span> Cambio
+                            </span>
+                            <span class="small text-secondary d-inline-flex align-items-center gap-1">
+                                <span class="tg-shift-swatch" style="background: #64748B;"></span> Libre disposición
                             </span>
                             <span class="small text-secondary d-inline-flex align-items-center gap-1">
                                 <span class="tg-shift-swatch" style="background: #F06292;"></span> Vacaciones

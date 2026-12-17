@@ -101,6 +101,8 @@ class ShiftReportsTest extends TestCase
             ->assertOk()
             ->assertSee('Ana Ruiz')
             ->assertSee('Pedro Gil')
+            ->assertSee('Turnos que te deben')
+            ->assertSee('Turnos que debes')
             ->assertSee('20/12/2026');
 
         // Worker B no ve los cambios ni datos de Worker A

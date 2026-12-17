@@ -19,24 +19,26 @@ Turnoges está adaptada a móvil, tablet y ordenador.
 | Tarde noche | `TN` | `#111111` | 17 h |
 | Noche mañana | `NM` | `#7B1E3A` | 17 h |
 | Libre por cambio | `LC` | `#2E9E5B` | 0 h |
+| Libre disposición | `LD` | `#64748B` | 0 h |
 | Vacaciones | `V` | `#F06292` | 0 h |
 
 ## 3. Calendario mensual
-- **Asignación rápida:** haz clic en un día y selecciona el turno en el panel derecho. Con **Avance auto** activado pasa automáticamente al día siguiente.
+- **Asignación rápida:** haz clic en un día y selecciona el turno en el panel derecho. Con **Avance auto** activado pasa automáticamente al día siguiente. Al seleccionar *Libre por cambio*, se abre el formulario para completar el cambio.
 - **Resumen del mes:** en la parte superior del calendario verás en tiempo real las horas acumuladas, días con turno, vacaciones del año y cambios pendientes.
 - **Limpiar día:** selecciona el día y pulsa **Limpiar día**.
 
 ## 4. Cambios de turno
 1. Selecciona el día y entra en la pestaña **Cambio / Nota**.
-2. Marca **Es un cambio con compañero/a** (se activa automáticamente con *Libre por cambio*).
-3. Rellena el nombre del compañero, el día cambiado y, si ya existe acuerdo, la fecha de devolución.
-4. Si no tiene fecha de devolución, indica si **Me deben este turno** o **Debo devolver este turno**. Aparecerá en la tabla **Cambios pendientes de devolver**, donde podrás saldarlo pulsando **✓ Devuelto hoy**.
+2. Selecciona *Libre por cambio* o marca **Es un cambio con compañero/a**.
+3. Rellena el nombre del compañero y el día cambiado. Selecciona el turno: se asignará automáticamente en esa fecha del calendario.
+4. Si ya hay fecha y turno de devolución, indícalos también: el turno quedará asignado en la fecha de devolución.
+5. Si todavía no hay devolución, indica si **Me deben este turno** o **Debo devolver este turno**. Al seleccionar cualquier día asociado al cambio verás el compañero, los turnos, las fechas y quién debe devolverlo.
 
 ## 5. Informes (PDF y Excel)
 En **Informes** puedes consultar y descargar en **PDF** o **Excel (`.xlsx`)**:
 - **Mensual:** turnos del mes, desglose por tipo y suma total de horas.
 - **Anual:** resumen mes a mes del año completo.
-- **Turnos cambiados:** histórico de cambios con compañero, fechas y estado.
+- **Turnos cambiados:** histórico y listas separadas de los turnos que te deben y los que debes devolver, con compañero, fechas y turnos asociados.
 
 ## 6. Perfil, 2FA y derechos RGPD
 Desde **Mi cuenta y privacidad** (`/perfil`) puedes:

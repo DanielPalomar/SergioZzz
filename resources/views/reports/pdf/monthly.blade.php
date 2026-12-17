@@ -86,7 +86,10 @@
                         </span>
                     </td>
                     <td>{{ rtrim(rtrim(number_format($shift->hours, 1, ',', '.'), '0'), ',') }} h</td>
-                    <td>{{ $shift->is_swap ? ($shift->swap_partner_name ?: 'Sí') : '—' }}</td>
+                    <td>
+                        @php($swap = $shift->is_swap ? $shift : $shift->swapParent)
+                        {{ $swap ? ($swap->swap_partner_name ?: 'Sí') : '—' }}
+                    </td>
                     <td>{{ $shift->notes ?: '—' }}</td>
                 </tr>
             @empty

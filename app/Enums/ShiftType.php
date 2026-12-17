@@ -12,6 +12,7 @@ enum ShiftType: string
     case NOCHE_MANANA = 'noche_manana';
     case LIBRE_CAMBIO = 'libre_cambio';
     case VACACIONES = 'vacaciones';
+    case LIBRE_DISPOSICION = 'libre_disposicion';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => 'Noche mañana',
             self::LIBRE_CAMBIO => 'Libre por cambio',
             self::VACACIONES => 'Vacaciones',
+            self::LIBRE_DISPOSICION => 'Libre disposición',
         };
     }
 
@@ -38,6 +40,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => 'NM',
             self::LIBRE_CAMBIO => 'LC',
             self::VACACIONES => 'V',
+            self::LIBRE_DISPOSICION => 'LD',
         };
     }
 
@@ -52,6 +55,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => '#7B1E3A',
             self::LIBRE_CAMBIO => '#2E9E5B',
             self::VACACIONES => '#F06292',
+            self::LIBRE_DISPOSICION => '#64748B',
         };
     }
 
@@ -74,6 +78,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => 'rgba(123, 30, 58, 0.12)',
             self::LIBRE_CAMBIO => 'rgba(46, 158, 91, 0.13)',
             self::VACACIONES => 'rgba(240, 98, 146, 0.13)',
+            self::LIBRE_DISPOSICION => 'rgba(100, 116, 139, 0.13)',
         };
     }
 
@@ -88,6 +93,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => 'rgba(123, 30, 58, 0.40)',
             self::LIBRE_CAMBIO => 'rgba(46, 158, 91, 0.42)',
             self::VACACIONES => 'rgba(240, 98, 146, 0.42)',
+            self::LIBRE_DISPOSICION => 'rgba(100, 116, 139, 0.42)',
         };
     }
 
@@ -102,6 +108,7 @@ enum ShiftType: string
             self::NOCHE_MANANA => 17.0,
             self::LIBRE_CAMBIO => 0.0,
             self::VACACIONES => 0.0,
+            self::LIBRE_DISPOSICION => 0.0,
         };
     }
 
@@ -120,5 +127,16 @@ enum ShiftType: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function workingValues(): array
+    {
+        return array_values(array_map(
+            static fn (self $type): string => $type->value,
+            array_filter(self::cases(), static fn (self $type): bool => $type->defaultHours() > 0),
+        ));
     }
 }

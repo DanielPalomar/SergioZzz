@@ -56,6 +56,98 @@ class CalendarMyDutyFeaturesTest extends TestCase
             ->assertJsonPath('stats.totalHours', 0);
     }
 
+    public function test_libre_disposicion_is_recorded_as_a_zero_hour_shift(): void
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)
+            ->postJson(route('calendar.shifts.upsert'), [
+                'date' => '2026-12-02',
+                'shift_type' => ShiftType::LIBRE_DISPOSICION->value,
+                'view_month' => '2026-12',
+            ])
+            ->assertOk()
+            ->assertJsonPath('shift.shift_type', 'libre_disposicion')
+            ->assertJsonPath('shift.shortCode', 'LD')
+            ->assertJsonPath('shift.hours', 0)
+            ->assertJsonPath('stats.totalShifts', 1)
+            ->assertJsonPath('stats.totalHours', 0);
+    }
+
+    public function test_swap_assigns_changed_and_return_shifts_and_reports_pending_debt(): void
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->postJson(route('calendar.shifts.upsert'), [
+            'date' => '2026-12-10',
+            'shift_type' => ShiftType::LIBRE_CAMBIO->value,
+            'swap_partner_name' => 'María López',
+            'swap_original_date' => '2026-12-14',
+            'swap_original_shift_type' => ShiftType::MANANA->value,
+            'swap_return_date' => '2026-12-20',
+            'swap_return_shift_type' => ShiftType::NOCHE->value,
+            'swap_direction' => 'owed_to_me',
+        ])->assertOk();
+
+        $swap = Shift::query()->where('user_id', $user->id)->whereDate('date', '2026-12-10')->firstOrFail();
+        $changedShift = Shift::query()->where('user_id', $user->id)->whereDate('date', '2026-12-14')->firstOrFail();
+        $returnShift = Shift::query()->where('user_id', $user->id)->whereDate('date', '2026-12-20')->firstOrFail();
+
+        $this->assertTrue($swap->swap_settled);
+        $this->assertSame($swap->id, $changedShift->swap_parent_id);
+        $this->assertSame(ShiftType::MANANA, $changedShift->shift_type);
+        $this->assertSame($swap->id, $returnShift->swap_parent_id);
+        $this->assertSame(ShiftType::NOCHE, $returnShift->shift_type);
+
+        $this->actingAs($user)
+            ->get(route('calendar.index', ['month' => '2026-12']))
+            ->assertOk()
+            ->assertSee('María', false)
+            ->assertSee('Día cambiado')
+            ->assertSee('swap_info', false);
+
+        $this->actingAs($user)->postJson(route('calendar.shifts.upsert'), [
+            'date' => '2026-12-11',
+            'shift_type' => ShiftType::LIBRE_CAMBIO->value,
+            'swap_partner_name' => 'Pedro Gil',
+            'swap_original_date' => '2026-12-15',
+            'swap_original_shift_type' => ShiftType::TARDE->value,
+            'swap_direction' => 'i_owe',
+        ])->assertOk();
+
+        $this->actingAs($user)
+            ->get(route('reports.index', ['tab' => 'cambios', 'year' => 2026]))
+            ->assertOk()
+            ->assertSee('Turnos que debes')
+            ->assertSee('Pedro Gil')
+            ->assertSee('Tarde')
+            ->assertSee('Turno de devolución');
+    }
+
+    public function test_assigned_swap_shift_requires_a_distinct_date(): void
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)
+            ->postJson(route('calendar.shifts.upsert'), [
+                'date' => '2026-12-10',
+                'shift_type' => ShiftType::LIBRE_CAMBIO->value,
+                'swap_original_shift_type' => ShiftType::MANANA->value,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('swap_original_date');
+
+        $this->actingAs($user)
+            ->postJson(route('calendar.shifts.upsert'), [
+                'date' => '2026-12-10',
+                'shift_type' => ShiftType::LIBRE_CAMBIO->value,
+                'swap_original_date' => '2026-12-10',
+                'swap_original_shift_type' => ShiftType::MANANA->value,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('swap_original_date');
+    }
+
     public function test_one_click_settle_swap_works_and_blocks_other_users(): void
     {
         $owner = $this->makeUser();

@@ -9,6 +9,14 @@
     $calendarDaysJson = $days->map(function (array $day): array {
         /** @var \App\Models\Shift|null $shift */
         $shift = $day['shift'];
+        $swap = $shift ? ($shift->is_swap ? $shift : $shift->swapParent) : null;
+        $changedShift = $swap?->swapOriginalShift;
+        $returnShift = $swap?->swapReturnShift;
+        $partnerName = $swap?->swap_partner_name ?: 'Sin indicar';
+        $swapPending = $swap !== null
+            && ! $swap->swap_settled
+            && $swap->swap_return_date === null
+            && $swap->swap_direction !== 'settled';
 
         return [
             'date' => $day['dateString'],
@@ -26,12 +34,25 @@
                 'color' => $shift->shift_type->color(),
                 'textColor' => $shift->shift_type->textColor(),
                 'hours' => $shift->hours,
-                'is_swap' => (bool) $shift->is_swap,
-                'swap_partner_name' => $shift->swap_partner_name ?? '',
-                'swap_original_date' => $shift->swap_original_date?->toDateString() ?? '',
-                'swap_return_date' => $shift->swap_return_date?->toDateString() ?? '',
-                'swap_direction' => $shift->swap_direction ?? 'owed_to_me',
-                'swap_settled' => (bool) $shift->swap_settled,
+                'is_swap' => $swap !== null,
+                'swap_is_primary' => (bool) $shift->is_swap,
+                'swap_partner_name' => $swap?->swap_partner_name ?? '',
+                'swap_original_date' => $swap?->swap_original_date?->toDateString() ?? '',
+                'swap_original_shift_type' => $changedShift?->shift_type->value ?? '',
+                'swap_return_date' => $swap?->swap_return_date?->toDateString() ?? '',
+                'swap_return_shift_type' => $returnShift?->shift_type->value ?? '',
+                'swap_direction' => $swap?->swap_direction ?? 'owed_to_me',
+                'swap_settled' => (bool) ($swap?->swap_settled ?? false),
+                'swap_info' => $swap ? [
+                    'partner' => $partnerName,
+                    'changed_date' => $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha',
+                    'changed_shift' => $changedShift?->shift_type->label() ?? 'Sin turno asignado',
+                    'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Sin fecha',
+                    'return_shift' => $returnShift?->shift_type->label() ?? 'Sin turno asignado',
+                    'debt' => $swapPending
+                        ? ($swap->swap_direction === 'i_owe' ? 'Debes un turno a '.$partnerName : $partnerName.' te debe un turno')
+                        : 'Devuelto o saldado',
+                ] : null,
                 'notes' => $shift->notes ?? '',
             ] : null,
         ];
@@ -252,6 +273,8 @@
                                                 {{ $fmtHours($type->defaultHours()) }} horas
                                             @elseif ($type === \App\Enums\ShiftType::LIBRE_CAMBIO)
                                                 Cambio
+                                            @elseif ($type === \App\Enums\ShiftType::LIBRE_DISPOSICION)
+                                                Libre disposición
                                             @else
                                                 Día libre
                                             @endif
@@ -308,10 +331,35 @@
                                         <input type="date" class="form-control form-control-sm" id="detail_swap_orig" name="swap_original_date">
                                     </div>
                                     <div class="col-6">
-                                        <label for="detail_swap_ret" class="form-label small fw-semibold">Devolución</label>
-                                        <input type="date" class="form-control form-control-sm" id="detail_swap_ret" name="swap_return_date">
+                                        <label for="detail_swap_orig_type" class="form-label small fw-semibold">Turno del día cambiado</label>
+                                        <select class="form-select form-select-sm" id="detail_swap_orig_type" name="swap_original_shift_type">
+                                            <option value="">Sin asignar</option>
+                                            @foreach ($shiftTypes as $type)
+                                                @if ($type->defaultHours() > 0)
+                                                    <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
                                     </div>
                                 </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label for="detail_swap_ret" class="form-label small fw-semibold">Fecha de devolución</label>
+                                        <input type="date" class="form-control form-control-sm" id="detail_swap_ret" name="swap_return_date">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="detail_swap_ret_type" class="form-label small fw-semibold">Turno de devolución</label>
+                                        <select class="form-select form-select-sm" id="detail_swap_ret_type" name="swap_return_shift_type">
+                                            <option value="">Sin asignar</option>
+                                            @foreach ($shiftTypes as $type)
+                                                @if ($type->defaultHours() > 0)
+                                                    <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <p class="small text-secondary mb-2">Al guardar, los turnos indicados quedarán asignados en sus fechas del calendario.</p>
                                 <div>
                                     <label for="detail_swap_dir" class="form-label small fw-semibold">Si aún no tiene fecha</label>
                                     <select class="form-select form-select-sm" id="detail_swap_dir" name="swap_direction">
@@ -320,6 +368,13 @@
                                         <option value="settled">Ya está saldado</option>
                                     </select>
                                 </div>
+                            </div>
+
+                            <div id="detailSwapInfo" class="alert alert-info py-2 small d-none" role="status">
+                                <div><strong>Cambio con:</strong> <span id="detailSwapInfoPartner"></span></div>
+                                <div><strong>Día cambiado:</strong> <span id="detailSwapInfoChanged"></span></div>
+                                <div><strong>Devolución:</strong> <span id="detailSwapInfoReturn"></span></div>
+                                <div class="fw-semibold mt-1" id="detailSwapInfoDebt"></div>
                             </div>
 
                             <div class="mb-3">
@@ -358,6 +413,7 @@
                                 <th class="ps-4">Día</th>
                                 <th>Turno</th>
                                 <th>Con quién</th>
+                                <th>Día cambiado / turno</th>
                                 <th>Estado</th>
                                 <th class="text-end pe-4">Acciones</th>
                             </tr>
@@ -372,6 +428,10 @@
                                         </span>
                                     </td>
                                     <td class="fw-medium">{{ $swap->swap_partner_name ?: 'Sin indicar' }}</td>
+                                    <td>
+                                        {{ $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha' }}
+                                        · {{ $swap->swapOriginalShift?->shift_type->label() ?? 'Sin turno' }}
+                                    </td>
                                     <td>
                                         @if ($swap->swap_direction === 'i_owe')
                                             <span class="tg-pill tg-pill-danger">Debo devolverlo</span>
@@ -440,15 +500,27 @@
             const detailSwapCheck = document.getElementById('detail_is_swap');
             const detailSwapBox = document.getElementById('detailSwapBox');
             const detailTypeSelect = document.getElementById('detail_shift_type');
+            const detailSwapOriginalDate = document.getElementById('detail_swap_orig');
+            const detailSwapOriginalType = document.getElementById('detail_swap_orig_type');
+            const detailSwapReturnDate = document.getElementById('detail_swap_ret');
+            const detailSwapReturnType = document.getElementById('detail_swap_ret_type');
+            const detailSwapInfo = document.getElementById('detailSwapInfo');
 
             const syncDetailSwap = () => {
                 if (detailTypeSelect.value === 'libre_cambio') {
                     detailSwapCheck.checked = true;
                 }
                 detailSwapBox.classList.toggle('d-none', !detailSwapCheck.checked);
+                detailSwapOriginalDate.required = detailSwapCheck.checked && Boolean(detailSwapOriginalType.value);
+                detailSwapOriginalType.required = detailSwapCheck.checked && Boolean(detailSwapOriginalDate.value);
+                detailSwapReturnDate.required = detailSwapCheck.checked && Boolean(detailSwapReturnType.value);
+                detailSwapReturnType.required = detailSwapCheck.checked && Boolean(detailSwapReturnDate.value);
             };
             detailSwapCheck.addEventListener('change', syncDetailSwap);
             detailTypeSelect.addEventListener('change', syncDetailSwap);
+            [detailSwapOriginalDate, detailSwapOriginalType, detailSwapReturnDate, detailSwapReturnType].forEach((input) => {
+                input.addEventListener('change', syncDetailSwap);
+            });
 
             const formatHours = (val) => {
                 const n = Number(val || 0);
@@ -582,14 +654,26 @@
 
                 document.getElementById('detail_date').value = day.date;
                 detailTypeSelect.value = day.shift?.shift_type || 'manana';
-                detailSwapCheck.checked = Boolean(day.shift?.is_swap);
+                detailSwapCheck.checked = Boolean(day.shift?.swap_is_primary);
                 document.getElementById('detail_swap_partner').value = day.shift?.swap_partner_name || '';
                 document.getElementById('detail_swap_orig').value = day.shift?.swap_original_date || '';
+                detailSwapOriginalType.value = day.shift?.swap_original_shift_type || '';
                 document.getElementById('detail_swap_ret').value = day.shift?.swap_return_date || '';
+                detailSwapReturnType.value = day.shift?.swap_return_shift_type || '';
                 document.getElementById('detail_swap_dir').value = day.shift?.swap_direction || 'owed_to_me';
                 document.getElementById('detail_notes').value = day.shift?.notes || '';
                 document.getElementById('detailDeleteBtn').classList.toggle('d-none', !day.shift);
                 syncDetailSwap();
+
+                const swapInfo = day.shift?.swap_info;
+                detailSwapInfo.classList.toggle('d-none', !swapInfo);
+                if (swapInfo) {
+                    switchDockTab('detail');
+                    document.getElementById('detailSwapInfoPartner').textContent = swapInfo.partner;
+                    document.getElementById('detailSwapInfoChanged').textContent = `${swapInfo.changed_date} · ${swapInfo.changed_shift}`;
+                    document.getElementById('detailSwapInfoReturn').textContent = `${swapInfo.return_date} · ${swapInfo.return_shift}`;
+                    document.getElementById('detailSwapInfoDebt').textContent = swapInfo.debt;
+                }
             };
 
             window.mdSelectDay = (dateStr, openTab = null) => {
@@ -623,6 +707,15 @@
                 const current = selectedDate;
                 const day = daysMap.get(current);
                 if (!day) return;
+
+                if (shiftTypeKey === 'libre_cambio') {
+                    detailTypeSelect.value = shiftTypeKey;
+                    detailSwapCheck.checked = true;
+                    syncDetailSwap();
+                    switchDockTab('detail');
+                    detailSwapOriginalDate.focus();
+                    return;
+                }
 
                 try {
                     const res = await fetch("{{ route('calendar.shifts.upsert') }}", {
