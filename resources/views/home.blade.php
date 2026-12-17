@@ -17,13 +17,68 @@
         })();
     </script>
     @vite('resources/js/app.js')
+    <style>
+        .tg-home-title {
+            font-size: clamp(2.05rem, 4.8vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            line-height: 1.08;
+            color: var(--tg-text);
+        }
+        .tg-home-lead {
+            font-size: 1.04rem;
+            line-height: 1.6;
+            color: var(--tg-muted);
+            max-width: 500px;
+        }
+        .tg-week-strip {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+        .tg-week-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.34rem 0.72rem;
+            border-radius: 0.55rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--tg-surface);
+            border: 1px solid var(--tg-border);
+            color: var(--tg-text);
+        }
+        .tg-week-pill-code {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 0.35rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .tg-home-card {
+            background: var(--tg-surface);
+            border: 1px solid var(--tg-border);
+            border-top-width: 3px;
+            border-radius: 0.75rem;
+            padding: 1.35rem;
+            height: 100%;
+            transition: border-color 0.15s ease;
+        }
+        .tg-home-card:hover {
+            border-color: var(--tg-border-strong);
+        }
+    </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="navbar navbar-turnoges py-2">
-        <div class="container" style="max-width: 820px;">
+        <div class="container" style="max-width: 860px;">
             <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
-                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="26" height="26">
-                <span>Turnoges</span>
+                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="28" height="28">
+                <span style="letter-spacing: -0.03em;">Turnoges</span>
             </a>
 
             <div class="d-flex align-items-center gap-2">
@@ -45,47 +100,71 @@
     </header>
 
     <main class="flex-grow-1 d-flex align-items-center py-5">
-        <div class="container" style="max-width: 720px;">
+        <div class="container" style="max-width: 820px;">
             <div class="text-center mb-5">
-                <h1 class="h2 fw-bold mb-3">Tus turnos, siempre a mano</h1>
-                <p class="text-secondary mx-auto mb-4" style="max-width: 500px;">
-                    Organiza tu mes con colores, lleva tus horas al día y apunta cambios con compañeros desde el móvil o el ordenador.
+                <h1 class="tg-home-title mb-3">
+                    Tus turnos, <span style="color: #2F80ED;">siempre claros</span>
+                </h1>
+                <p class="tg-home-lead mx-auto mb-4">
+                    Organiza tu mes con colores, suma tus horas automáticamente y lleva el control de los cambios con tus compañeros desde cualquier dispositivo.
                 </p>
-                <div class="d-flex justify-content-center gap-2">
+
+                <div class="d-flex justify-content-center gap-2 mb-4">
                     @auth
                         <a href="{{ route('calendar.index') }}" class="btn btn-dark px-4 py-2">Abrir mi calendario</a>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-dark px-4 py-2">Entrar a mi calendario</a>
                     @endauth
                 </div>
+
+                {{-- Muestra discreta con la paleta oficial Turnoges --}}
+                <div class="tg-week-strip pt-1" aria-label="Colores de turnos">
+                    <span class="tg-week-pill">
+                        <span class="tg-week-pill-code" style="background: #F5A623; color: #1F2A44;">M</span>
+                        <span>Mañana · 7h</span>
+                    </span>
+                    <span class="tg-week-pill">
+                        <span class="tg-week-pill-code" style="background: #2F80ED; color: #FFFFFF;">T</span>
+                        <span>Tarde · 7h</span>
+                    </span>
+                    <span class="tg-week-pill">
+                        <span class="tg-week-pill-code" style="background: #E07A5F; color: #FFFFFF;">N</span>
+                        <span>Noche · 10h</span>
+                    </span>
+                    <span class="tg-week-pill">
+                        <span class="tg-week-pill-code" style="background: #2E9E5B; color: #FFFFFF;">LC</span>
+                        <span>Libre cambio</span>
+                    </span>
+                    <span class="tg-week-pill">
+                        <span class="tg-week-pill-code" style="background: #F06292; color: #FFFFFF;">V</span>
+                        <span>Vacaciones</span>
+                    </span>
+                </div>
             </div>
 
-            <div class="row g-3 text-center">
+            <div class="row g-3">
                 <div class="col-12 col-md-4">
-                    <div class="card h-100">
-                        <div class="card-body p-3 p-md-4">
-                            <span class="tg-shift-swatch mb-2" style="background-color: #F5A623; width: 10px; height: 10px;"></span>
-                            <h2 class="h6 fw-semibold mb-1">Tu mes claro</h2>
-                            <p class="small text-secondary mb-0">Mañanas, tardes, noches, dobles y vacaciones a simple vista.</p>
-                        </div>
+                    <div class="tg-home-card" style="border-top-color: #F5A623;">
+                        <h2 class="h6 fw-bold mb-1">Calendario a color</h2>
+                        <p class="small text-secondary mb-0">
+                            Mañanas, tardes, noches y turnos dobles en una cuadrícula clara, lista para móvil y ordenador.
+                        </p>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
-                    <div class="card h-100">
-                        <div class="card-body p-3 p-md-4">
-                            <span class="tg-shift-swatch mb-2" style="background-color: #2F80ED; width: 10px; height: 10px;"></span>
-                            <h2 class="h6 fw-semibold mb-1">Horas al día</h2>
-                            <p class="small text-secondary mb-0">Suma automática e informes mensuales o anuales en PDF y Excel.</p>
-                        </div>
+                    <div class="tg-home-card" style="border-top-color: #2F80ED;">
+                        <h2 class="h6 fw-bold mb-1">Horas e informes</h2>
+                        <p class="small text-secondary mb-0">
+                            Cómputo mensual y anual al instante, con descarga en PDF y Excel cuando lo necesites.
+                        </p>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
-                    <div class="card h-100">
-                        <div class="card-body p-3 p-md-4">
-                            <span class="tg-shift-swatch mb-2" style="background-color: #2E9E5B; width: 10px; height: 10px;"></span>
-                            <h2 class="h6 fw-semibold mb-1">Cambios sin líos</h2>
-                            <p class="small text-secondary mb-0">Anota con quién cambiaste y ten controlados los turnos pendientes.</p>
-                        </div>
+                    <div class="tg-home-card" style="border-top-color: #2E9E5B;">
+                        <h2 class="h6 fw-bold mb-1">Cambios sin olvidos</h2>
+                        <p class="small text-secondary mb-0">
+                            Registra con quién cambiaste cada día y ten siempre a la vista los turnos pendientes.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -93,9 +172,9 @@
     </main>
 
     <footer class="tg-footer mt-auto">
-        <div class="container py-3" style="max-width: 820px;">
+        <div class="container py-3" style="max-width: 860px;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
-                <span>Turnoges · {{ date('Y') }}</span>
+                <span class="fw-medium">Turnoges · {{ date('Y') }}</span>
                 <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
             </div>
         </div>
