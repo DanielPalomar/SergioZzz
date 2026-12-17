@@ -54,7 +54,7 @@
                         <td><span class="swatch" style="background: {{ $type->color() }};"></span>{{ $type->label() }}</td>
                         <td><strong>{{ $type->shortCode() }}</strong></td>
                         <td>{{ $type->color() }}</td>
-                        <td>{{ rtrim(rtrim((string) $type->defaultHours(), '0'), '.') }} h</td>
+                        <td>{{ rtrim(rtrim(number_format($type->defaultHours(), 1, ',', '.'), '0'), ',') }} h</td>
                     </tr>
                 @endforeach
             </tbody>

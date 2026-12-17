@@ -24,11 +24,54 @@
             letter-spacing: -0.03em;
             line-height: 1.12;
         }
+        .tg-home-sample {
+            background: var(--tg-surface);
+            border: 1px solid var(--tg-border);
+            border-radius: 1.1rem;
+            padding: 1.1rem;
+            box-shadow: var(--tg-shadow-sm);
+        }
+        .tg-sample-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 1px;
+            background: var(--tg-grid-line);
+            border: 1px solid var(--tg-border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .tg-sample-head {
+            background: var(--tg-surface-subtle);
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--tg-muted);
+            padding: 0.35rem 0;
+        }
+        .tg-sample-cell {
+            background: var(--tg-surface);
+            min-height: 62px;
+            padding: 0.32rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tg-sample-num {
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .tg-sample-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            border-radius: 0.38rem;
+            padding: 0.16rem 0.25rem;
+            text-align: center;
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="navbar navbar-turnoges py-2">
-        <div class="container" style="max-width: 820px;">
+        <div class="container" style="max-width: 960px;">
             <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
                 <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="26" height="26">
                 <span>Turnoges</span>
@@ -53,30 +96,82 @@
     </header>
 
     <main class="flex-grow-1 d-flex align-items-center py-5">
-        <div class="container" style="max-width: 720px;">
-            <p class="small fw-semibold text-uppercase mb-2" style="color: #2F80ED; letter-spacing: 0.06em;">
-                Cuadrante personal
-            </p>
-            <h1 class="tg-home-heading mb-3">
-                Tus turnos, horas y cambios en un solo sitio.
-            </h1>
-            <p class="text-secondary mb-4" style="max-width: 540px; font-size: 1.02rem; line-height: 1.6;">
-                Apunta mañanas, tardes, noches o turnos dobles en tu calendario personal, controla los cambios pendientes con tus compañeros y descarga tus resúmenes en PDF o Excel.
-            </p>
+        <div class="container" style="max-width: 960px;">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-12 col-lg-6">
+                    <p class="small fw-semibold text-uppercase mb-2" style="color: #2F80ED; letter-spacing: 0.06em;">
+                        Cuadrante personal
+                    </p>
+                    <h1 class="tg-home-heading mb-3">
+                        Tus turnos, horas y cambios en un solo sitio.
+                    </h1>
+                    <p class="text-secondary mb-4" style="font-size: 1rem; line-height: 1.6;">
+                        Planifica tu mes con colores claros, suma tus horas automáticamente y lleva al día los cambios con tus compañeros desde el móvil o el ordenador.
+                    </p>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                @auth
-                    <a href="{{ route('calendar.index') }}" class="btn btn-dark px-4 py-2">Abrir mi calendario</a>
-                    <a href="{{ route('reports.index') }}" class="btn btn-soft px-3 py-2">Informes</a>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-dark px-4 py-2">Entrar a mi calendario</a>
-                @endauth
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        @auth
+                            <a href="{{ route('calendar.index') }}" class="btn btn-dark px-4 py-2">Abrir mi calendario</a>
+                            <a href="{{ route('reports.index') }}" class="btn btn-soft px-3 py-2">Informes</a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-dark px-4 py-2">Entrar a mi calendario</a>
+                        @endauth
+                    </div>
+                </div>
+
+                {{-- Pequeña muestra visual limpia del calendario --}}
+                <div class="col-12 col-lg-6">
+                    <div class="tg-home-sample" aria-hidden="true">
+                        <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+                            <span class="fw-bold small">Diciembre</span>
+                            <span class="tg-pill" style="border-radius: 999px;">38 h esta semana</span>
+                        </div>
+                        <div class="tg-sample-grid">
+                            <div class="tg-sample-head">LUN</div>
+                            <div class="tg-sample-head">MAR</div>
+                            <div class="tg-sample-head">MIÉ</div>
+                            <div class="tg-sample-head">JUE</div>
+                            <div class="tg-sample-head">VIE</div>
+                            <div class="tg-sample-head" style="color: #2F80ED;">SÁB</div>
+                            <div class="tg-sample-head" style="color: #E07A5F;">DOM</div>
+
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num">14</span>
+                                <span class="tg-sample-tag" style="background: #F5A623; color: #1F2A44;">M · 7h</span>
+                            </div>
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num">15</span>
+                                <span class="tg-sample-tag" style="background: #F5A623; color: #1F2A44;">M · 7h</span>
+                            </div>
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num">16</span>
+                                <span class="tg-sample-tag" style="background: #2F80ED; color: #FFFFFF;">T · 7h</span>
+                            </div>
+                            <div class="tg-sample-cell" style="background: rgba(47,128,237,0.06);">
+                                <span class="tg-sample-num" style="color: #2F80ED;">17</span>
+                                <span class="tg-sample-tag" style="background: #E07A5F; color: #FFFFFF;">N · 10h</span>
+                            </div>
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num">18</span>
+                                <span class="tg-sample-tag" style="background: #2E9E5B; color: #FFFFFF;">LC</span>
+                            </div>
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num" style="color: #2F80ED;">19</span>
+                                <span class="tg-sample-tag" style="background: #2F80ED; color: #FFFFFF;">T · 7h</span>
+                            </div>
+                            <div class="tg-sample-cell">
+                                <span class="tg-sample-num" style="color: #E07A5F;">20</span>
+                                <span class="tg-sample-tag" style="background: #F06292; color: #FFFFFF;">Vac</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
 
     <footer class="tg-footer mt-auto">
-        <div class="container py-3" style="max-width: 820px;">
+        <div class="container py-3" style="max-width: 960px;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
                 <span>Turnoges · {{ date('Y') }}</span>
                 <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>

@@ -4,6 +4,8 @@
     $hourNow = now()->hour;
     $greeting = $hourNow < 13 ? 'Buenos días' : ($hourNow < 20 ? 'Buenas tardes' : 'Buenas noches');
 
+    $fmtHours = static fn (float|int|string $h): string => rtrim(rtrim(number_format((float) $h, 1, ',', '.'), '0'), ',');
+
     $calendarDaysJson = $days->map(function (array $day): array {
         /** @var \App\Models\Shift|null $shift */
         $shift = $day['shift'];
@@ -51,7 +53,7 @@
                         <span>
                             Hoy: <strong>{{ $todayShift->shift_type->label() }}</strong>
                             @if ($todayShift->hours > 0)
-                                <span class="text-secondary">({{ rtrim(rtrim((string) $todayShift->hours, '0'), '.') }}h)</span>
+                                <span class="text-secondary">({{ $fmtHours($todayShift->hours) }}h)</span>
                             @endif
                         </span>
                     @else
@@ -98,12 +100,26 @@
                         </form>
                     </div>
 
-                    {{-- Resumen compacto integrado en el calendario --}}
+                    {{-- Resumen en píldoras limpias --}}
                     <div class="md-inline-stats">
-                        <span>Horas {{ $month->translatedFormat('F') }}: <strong><span id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</span> h</strong></span>
-                        <span>Días con turno: <strong id="statWorkingDays">{{ $workingDaysCount }}</strong></span>
-                        <span>Vacaciones {{ $month->year }}: <strong><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</strong></span>
-                        <span>Cambios pendientes: <strong>{{ $pendingSwaps->count() }}</strong></span>
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #F5A623;"></span>
+                            Horas: <strong><span id="statTotalHours">{{ $fmtHours($totalHours) }}</span> h</strong>
+                        </span>
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #2F80ED;"></span>
+                            Días con turno: <strong id="statWorkingDays">{{ $workingDaysCount }}</strong>
+                        </span>
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #F06292;"></span>
+                            Vacaciones {{ $month->year }}: <strong><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</strong>
+                        </span>
+                        @if ($pendingSwaps->count() > 0)
+                            <span class="md-stat-pill">
+                                <span class="tg-shift-swatch" style="background: #2E9E5B;"></span>
+                                Cambios pendientes: <strong>{{ $pendingSwaps->count() }}</strong>
+                            </span>
+                        @endif
                     </div>
 
                     {{-- Tablero continuo con líneas de 1px --}}
@@ -151,7 +167,7 @@
                                                     <span class="d-none d-md-inline">{{ $shift->shift_type->label() }}</span>
                                                 </span>
                                                 @if ($shift->hours > 0)
-                                                    <span class="md-sticker-hrs d-none d-md-inline">{{ rtrim(rtrim((string) $shift->hours, '0'), '.') }}h</span>
+                                                    <span class="md-sticker-hrs d-none d-md-inline">{{ $fmtHours($shift->hours) }}h</span>
                                                 @endif
                                             </div>
                                             @if ($shift->is_swap && $shift->swap_partner_name)
@@ -189,11 +205,11 @@
             <div class="col-12 col-lg-4">
                 <aside class="md-dock-card p-3 p-md-4">
                     <div class="md-dock-date-box mb-3">
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                            <span class="small text-secondary fw-medium">Día activo</span>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <span class="small text-secondary fw-medium">Día seleccionado</span>
                             <div class="d-inline-flex align-items-center gap-1">
-                                <button type="button" class="btn btn-sm btn-link p-0 text-secondary text-decoration-none px-1" onclick="window.mdAdvanceDay(-1)" title="Día anterior">‹</button>
-                                <button type="button" class="btn btn-sm btn-link p-0 text-secondary text-decoration-none px-1" onclick="window.mdAdvanceDay(1)" title="Día siguiente">›</button>
+                                <button type="button" class="md-day-step-btn" onclick="window.mdAdvanceDay(-1)" title="Día anterior" aria-label="Día anterior">‹</button>
+                                <button type="button" class="md-day-step-btn" onclick="window.mdAdvanceDay(1)" title="Día siguiente" aria-label="Día siguiente">›</button>
                             </div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-2">
@@ -232,7 +248,13 @@
                                     <span class="md-stamp-info">
                                         <span class="md-stamp-name">{{ $type->label() }}</span>
                                         <span class="md-stamp-hrs">
-                                            {{ $type->defaultHours() > 0 ? rtrim(rtrim((string) $type->defaultHours(), '0'), '.').' horas' : '0 horas' }}
+                                            @if ($type->defaultHours() > 0)
+                                                {{ $fmtHours($type->defaultHours()) }} horas
+                                            @elseif ($type === \App\Enums\ShiftType::LIBRE_CAMBIO)
+                                                Cambio
+                                            @else
+                                                Día libre
+                                            @endif
                                         </span>
                                     </span>
                                 </button>
