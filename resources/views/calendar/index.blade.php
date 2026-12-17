@@ -38,10 +38,10 @@
 
 <x-app-layout>
     <div class="container">
-        {{-- Cabecera personal + estado de hoy --}}
+        {{-- Cabecera compacta + estado de hoy --}}
         <section class="md-header-bar">
             <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
-                <h1 class="h4 fw-bold mb-0" style="letter-spacing: -0.025em;">{{ $greeting }}, {{ $firstName }}</h1>
+                <h1 class="h4 fw-bold mb-0">Calendario</h1>
 
                 <div class="md-today-chip">
                     @if ($todayShift)
@@ -67,31 +67,11 @@
             </div>
 
             <a href="{{ route('reports.index', ['tab' => 'mensual', 'month' => $month->format('Y-m')]) }}" class="btn btn-sm btn-soft px-3">
-                Resumen e informes →
+                Ver informes
             </a>
         </section>
 
-        {{-- 4 contadores del mes --}}
-        <section class="md-metrics-grid" aria-label="Resumen del mes">
-            <div class="md-metric-card">
-                <div class="md-metric-val"><span id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</span> h</div>
-                <div class="md-metric-lbl">Horas en {{ $month->translatedFormat('F') }}</div>
-            </div>
-            <div class="md-metric-card">
-                <div class="md-metric-val" id="statWorkingDays">{{ $workingDaysCount }}</div>
-                <div class="md-metric-lbl">Días con turno</div>
-            </div>
-            <div class="md-metric-card">
-                <div class="md-metric-val"><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</div>
-                <div class="md-metric-lbl">Vacaciones {{ $month->year }}</div>
-            </div>
-            <div class="md-metric-card">
-                <div class="md-metric-val">{{ $pendingSwaps->count() }}</div>
-                <div class="md-metric-lbl">Cambios pendientes</div>
-            </div>
-        </section>
-
-        {{-- Tablero mensual continuo + panel de sellos --}}
+        {{-- Tablero mensual continuo + panel lateral --}}
         <div class="row g-4 align-items-start mb-4">
             <div class="col-12 col-lg-8">
                 <section class="md-calendar-card">
@@ -101,14 +81,14 @@
                             <a class="md-month-nav-btn" href="{{ route('calendar.index', ['month' => $previousMonth]) }}" aria-label="Mes anterior">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                             </a>
-                            <h2 class="h5 fw-bold mb-0 px-1" style="letter-spacing: -0.025em;">
+                            <h2 class="h5 fw-bold mb-0 px-1" style="letter-spacing: -0.02em;">
                                 {{ ucfirst($month->translatedFormat('F Y')) }}
                             </h2>
                             <a class="md-month-nav-btn" href="{{ route('calendar.index', ['month' => $nextMonth]) }}" aria-label="Mes siguiente">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                             </a>
                             @if ($month->format('Y-m') !== $currentMonthString)
-                                <a href="{{ route('calendar.index', ['month' => $currentMonthString]) }}" class="tg-pill tg-pill-primary text-decoration-none">Ir a hoy</a>
+                                <a href="{{ route('calendar.index', ['month' => $currentMonthString]) }}" class="tg-pill tg-pill-primary text-decoration-none">Hoy</a>
                             @endif
                         </div>
 
@@ -116,6 +96,14 @@
                             <label for="month" class="visually-hidden">Cambiar mes</label>
                             <input id="month" name="month" type="month" value="{{ $month->format('Y-m') }}" class="form-control form-control-sm" onchange="this.form.submit()">
                         </form>
+                    </div>
+
+                    {{-- Resumen compacto integrado en el calendario --}}
+                    <div class="md-inline-stats">
+                        <span>Horas {{ $month->translatedFormat('F') }}: <strong><span id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</span> h</strong></span>
+                        <span>Días con turno: <strong id="statWorkingDays">{{ $workingDaysCount }}</strong></span>
+                        <span>Vacaciones {{ $month->year }}: <strong><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</strong></span>
+                        <span>Cambios pendientes: <strong>{{ $pendingSwaps->count() }}</strong></span>
                     </div>
 
                     {{-- Tablero continuo con líneas de 1px --}}
