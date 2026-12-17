@@ -1,7 +1,10 @@
 <x-guest-layout>
     <div class="mb-4">
-        <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
-        <p class="text-secondary small mb-0">Introduce tu correo y contraseña para acceder a tu calendario.</p>
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <h1 class="h4 fw-bold mb-0">Iniciar sesión</h1>
+            <x-info-tip text="Las cuentas las crea el administrador. Cada usuario accede únicamente a su propio calendario." />
+        </div>
+        <p class="text-secondary small mb-0">Accede con tu correo y contraseña para ver tu cuadrante.</p>
     </div>
 
     @if (session('status'))
@@ -18,7 +21,7 @@
                 type="email"
                 name="email"
                 value="{{ old('email') }}"
-                placeholder="nombre@correo.com"
+                placeholder="tu.correo@ejemplo.com"
                 class="form-control @error('email') is-invalid @enderror"
                 required
                 autofocus
@@ -32,7 +35,7 @@
                 <label for="password" class="form-label small fw-semibold mb-0">Contraseña</label>
                 @if (Route::has('password.request'))
                     <a class="small text-secondary text-decoration-none" href="{{ route('password.request') }}">
-                        ¿La olvidaste?
+                        ¿Olvidaste tu contraseña?
                     </a>
                 @endif
             </div>
@@ -41,7 +44,7 @@
                     id="password"
                     :type="show ? 'text' : 'password'"
                     name="password"
-                    placeholder="••••••••"
+                    placeholder="Introduce tu contraseña"
                     class="form-control pe-5 @error('password') is-invalid @enderror"
                     required
                     autocomplete="current-password"
@@ -59,9 +62,9 @@
 
         <div class="form-check mb-4">
             <input id="remember_me" type="checkbox" class="form-check-input" name="remember">
-            <label for="remember_me" class="form-check-label small text-secondary">Mantener mi sesión iniciada</label>
+            <label for="remember_me" class="form-check-label small text-secondary">Mantener sesión iniciada</label>
         </div>
 
-        <button type="submit" class="btn btn-dark w-100 py-2">Abrir mi calendario</button>
+        <button type="submit" class="btn btn-dark w-100 py-2">Entrar</button>
     </form>
 </x-guest-layout>
