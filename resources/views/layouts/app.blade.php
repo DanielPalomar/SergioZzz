@@ -78,7 +78,7 @@
 
                     @if (isset($errors) && $errors->any())
                         <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
-                            <strong>Un momento, revisa estos campos:</strong>
+                            <strong>Revisa los siguientes campos:</strong>
                             <ul class="mb-0 mt-1 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -95,31 +95,25 @@
 
         <footer class="tg-footer mt-auto">
             <div class="container py-4">
-                <div class="row g-4 align-items-center justify-content-between">
+                <div class="row g-3 align-items-center justify-content-between">
                     <div class="col-12 col-md-5">
                         <div class="d-flex align-items-center gap-2 mb-1">
-                            <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="22" height="22">
-                            <span class="fw-bold" style="letter-spacing: -0.02em;">Turnoges</span>
-                            <span class="d-inline-flex align-items-center gap-1 ms-1" aria-hidden="true">
-                                <span class="tg-footer-dot" style="background: #F5A623;"></span>
-                                <span class="tg-footer-dot" style="background: #2F80ED;"></span>
-                                <span class="tg-footer-dot" style="background: #E07A5F;"></span>
-                                <span class="tg-footer-dot" style="background: #2E9E5B;"></span>
-                            </span>
+                            <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="20" height="20">
+                            <span class="fw-bold">Turnoges</span>
                         </div>
                         <p class="small text-secondary mb-0">
-                            Tu espacio privado para organizar turnos, horas y cambios de forma clara.
+                            Gestión de turnos, horas trabajadas y cambios de cuadrante.
                         </p>
                     </div>
 
                     <div class="col-12 col-md-7">
                         <div class="d-flex flex-wrap justify-content-md-end gap-3 small">
+                            <a href="{{ route('home') }}" class="tg-footer-link">Inicio</a>
                             <a href="{{ route('calendar.index') }}" class="tg-footer-link">Calendario</a>
                             <a href="{{ route('reports.index') }}" class="tg-footer-link">Informes</a>
                             @role('admin')
                                 <a href="{{ route('users.index') }}" class="tg-footer-link">Personas</a>
-                                <a href="{{ route('backups.index') }}" class="tg-footer-link">Copias</a>
-                                <a href="{{ route('system.general.index') }}" class="tg-footer-link">Ajustes</a>
+                                <a href="{{ route('system.general.index') }}" class="tg-footer-link">Administración</a>
                             @endrole
                             <a href="{{ route('profile.edit') }}" class="tg-footer-link">Mi cuenta</a>
                             <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
@@ -128,9 +122,9 @@
                 </div>
 
                 <div class="tg-footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 small text-secondary">
-                    <span>© {{ date('Y') }} Turnoges · Calendarios aislados por persona</span>
+                    <span>© {{ date('Y') }} Turnoges</span>
                     <button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none small" onclick="window.toggleTurnogesTheme()">
-                        Cambiar tema claro / oscuro
+                        Cambiar tema
                     </button>
                 </div>
             </div>

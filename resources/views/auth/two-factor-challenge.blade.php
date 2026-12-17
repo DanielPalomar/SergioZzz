@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center mb-4">
         <span class="tg-pill tg-pill-primary mb-2">Verificación rápida</span>
-        <h1 class="h4 fw-bold mb-1">Un paso más para entrar</h1>
+        <h1 class="h4 fw-bold mb-1">Verificación en dos pasos</h1>
         <p class="text-secondary small mb-0">
             @if ($hasEmailTwoFactor && ! $hasTotp)
                 Te hemos enviado un código de 6 dígitos a <strong>{{ $maskedEmail }}</strong>.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ShiftType;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
@@ -12,9 +13,9 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('calendar.index')
-        : redirect()->route('login');
+    return view('home', [
+        'shiftTypes' => ShiftType::cases(),
+    ]);
 })->name('home');
 
 Route::view('/privacidad', 'legal.privacy')->name('privacy');

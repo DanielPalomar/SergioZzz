@@ -71,35 +71,23 @@
             </a>
         </section>
 
-        {{-- 4 contadores rápidos en vivo --}}
+        {{-- 4 contadores del mes --}}
         <section class="md-metrics-grid" aria-label="Resumen del mes">
             <div class="md-metric-card">
-                <span class="md-metric-accent" style="background: #F5A623;"></span>
-                <div>
-                    <div class="md-metric-val"><span id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</span> h</div>
-                    <div class="md-metric-lbl">Horas en {{ $month->translatedFormat('F') }}</div>
-                </div>
+                <div class="md-metric-val"><span id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</span> h</div>
+                <div class="md-metric-lbl">Horas en {{ $month->translatedFormat('F') }}</div>
             </div>
             <div class="md-metric-card">
-                <span class="md-metric-accent" style="background: #2F80ED;"></span>
-                <div>
-                    <div class="md-metric-val" id="statWorkingDays">{{ $workingDaysCount }}</div>
-                    <div class="md-metric-lbl">Días con turno</div>
-                </div>
+                <div class="md-metric-val" id="statWorkingDays">{{ $workingDaysCount }}</div>
+                <div class="md-metric-lbl">Días con turno</div>
             </div>
             <div class="md-metric-card">
-                <span class="md-metric-accent" style="background: #F06292;"></span>
-                <div>
-                    <div class="md-metric-val"><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</div>
-                    <div class="md-metric-lbl">Vacaciones {{ $month->year }}</div>
-                </div>
+                <div class="md-metric-val"><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</div>
+                <div class="md-metric-lbl">Vacaciones {{ $month->year }}</div>
             </div>
             <div class="md-metric-card">
-                <span class="md-metric-accent" style="background: #2E9E5B;"></span>
-                <div>
-                    <div class="md-metric-val">{{ $pendingSwaps->count() }}</div>
-                    <div class="md-metric-lbl">Cambios pendientes</div>
-                </div>
+                <div class="md-metric-val">{{ $pendingSwaps->count() }}</div>
+                <div class="md-metric-lbl">Cambios pendientes</div>
             </div>
         </section>
 
@@ -227,14 +215,14 @@
                     </div>
 
                     <div class="md-dock-tabs mb-3" role="tablist">
-                        <button type="button" class="md-dock-tab is-active" data-dock-tab="keypad">Sellos rápidos</button>
+                        <button type="button" class="md-dock-tab is-active" data-dock-tab="keypad">Asignación rápida</button>
                         <button type="button" class="md-dock-tab" data-dock-tab="detail">Cambio / Nota</button>
                     </div>
 
-                    {{-- TAB 1: SELLOS CON MONOGRAMA Y AUTO-AVANCE --}}
+                    {{-- TAB 1: ASIGNACIÓN RÁPIDA --}}
                     <div id="dockPaneKeypad">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-secondary">Toca un sello para asignar:</span>
+                            <span class="small text-secondary">Selecciona un turno:</span>
                             <div class="form-check form-switch mb-0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="autoAdvanceSwitch" checked>
                                 <label class="form-check-label small fw-medium" for="autoAdvanceSwitch">Avance auto</label>

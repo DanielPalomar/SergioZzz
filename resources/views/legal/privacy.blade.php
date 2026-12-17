@@ -45,7 +45,7 @@
         <div class="mb-4">
             <span class="tg-pill tg-pill-primary mb-2">Transparencia · RGPD y LOPDGDD</span>
             <h1 class="h2 fw-bold mt-1 mb-2" style="letter-spacing: -0.025em;">Política de Privacidad</h1>
-            <p class="text-secondary small mb-0">Explicada en lenguaje claro, sin letra pequeña.</p>
+            <p class="text-secondary small mb-0">Información sobre el tratamiento y protección de datos personales.</p>
         </div>
 
         <div class="card p-4 p-md-5">

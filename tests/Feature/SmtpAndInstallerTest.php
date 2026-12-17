@@ -90,9 +90,9 @@ class SmtpAndInstallerTest extends TestCase
         $admin = $this->makeUser(UserRole::ADMIN);
         $worker = $this->makeUser(UserRole::USER);
 
-        // La página pública /instalar ya no existe (404) y / redirige directamente a /login
+        // La página pública /instalar ya no existe (404) y / carga la página de inicio
         $this->get('/instalar')->assertNotFound();
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')->assertOk()->assertSee('Turnoges');
 
         // Usuario normal no puede acceder a la vista de configuración del sistema
         $this->actingAs($worker)->get(route('system.general.index'))->assertForbidden();

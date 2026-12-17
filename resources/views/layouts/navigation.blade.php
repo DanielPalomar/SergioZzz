@@ -27,32 +27,30 @@
         </div>
 
         <div class="collapse navbar-collapse" id="main-navigation">
-            <div class="mx-lg-auto my-2 my-lg-0">
-                <ul class="navbar-nav tg-nav-segment">
+            <ul class="navbar-nav me-auto gap-1 mt-2 mt-lg-0 ms-lg-3">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}">
+                        Calendario
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
+                        Informes
+                    </a>
+                </li>
+                @role('admin')
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}">
-                            Calendario
+                        <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
+                            Personas
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
-                            Informes
+                        <a class="nav-link {{ request()->routeIs('system.*', 'backups.*', 'audit.*') ? 'active' : '' }}" href="{{ route('system.general.index') }}">
+                            Administración
                         </a>
                     </li>
-                    @role('admin')
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
-                                Personas
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('system.*', 'backups.*', 'audit.*') ? 'active' : '' }}" href="{{ route('system.general.index') }}">
-                                Administración
-                            </a>
-                        </li>
-                    @endrole
-                </ul>
-            </div>
+                @endrole
+            </ul>
 
             <ul class="navbar-nav align-items-lg-center gap-2 pt-2 pt-lg-0 border-top border-lg-0">
                 <li class="nav-item d-none d-lg-block">

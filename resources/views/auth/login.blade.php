@@ -1,13 +1,7 @@
 <x-guest-layout>
     <div class="mb-4">
-        <div class="tg-login-stripe mb-3" aria-hidden="true">
-            <span style="background: #F5A623;"></span>
-            <span style="background: #2F80ED;"></span>
-            <span style="background: #E07A5F;"></span>
-            <span style="background: #2E9E5B;"></span>
-        </div>
-        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.028em;">Entra a tu cuadrante</h1>
-        <p class="text-secondary small mb-0">Consulta tus turnos del mes, anota cambios y revisa tus horas acumuladas.</p>
+        <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+        <p class="text-secondary small mb-0">Introduce tu correo y contraseña para acceder a tu calendario.</p>
     </div>
 
     @if (session('status'))
