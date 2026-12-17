@@ -469,6 +469,33 @@ textarea,
     border-radius: 0.55rem;
 }
 
+/* Botón discreto de información (i) */
+.tg-info-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    border: 1px solid var(--tg-border-strong);
+    background: var(--tg-surface-subtle);
+    color: var(--tg-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+    cursor: help;
+}
+
+.tg-info-tip:hover,
+.tg-info-tip:focus {
+    color: var(--tg-text);
+    border-color: var(--tg-tarde);
+    outline: none;
+}
+
 /* ==========================================================================
    ACCESO / LOGIN
    ========================================================================== */

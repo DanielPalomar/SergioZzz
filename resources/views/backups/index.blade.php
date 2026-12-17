@@ -17,7 +17,10 @@
                     <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h2 class="h5 fw-bold mb-0">Hacer una copia ahora</h2>
+                                <h2 class="h5 fw-bold mb-0">
+                                    Hacer una copia ahora
+                                    <x-info-tip text="La copia cifrada genera un ZIP protegido con AES-256 en el servidor; la copia JSON descarga usuarios y turnos para restaurar desde la web." />
+                                </h2>
                                 <span class="tg-pill {{ $encrypted ? 'tg-pill-success' : 'tg-pill-warning' }}">
                                     {{ $encrypted ? 'Cifrado listo' : 'Sin clave ZIP' }}
                                 </span>
@@ -48,7 +51,10 @@
             <div class="col-12 col-lg-6">
                 <section class="card h-100">
                     <div class="card-body p-4">
-                        <h2 class="h5 fw-bold mb-1">Restaurar desde archivo</h2>
+                        <h2 class="h5 fw-bold mb-1">
+                            Restaurar desde archivo
+                            <x-info-tip text="Sube un backup JSON total o de un usuario concreto. Por seguridad, nunca crea nuevos administradores desde un archivo externo." />
+                        </h2>
                         <p class="small text-secondary mb-3">
                             Sube una copia JSON (completa o de una sola persona) y recuperaremos sus turnos de forma segura.
                         </p>
@@ -73,7 +79,10 @@
         {{-- Copia por persona --}}
         <section class="card mb-4 overflow-hidden">
             <div class="card-header py-3 px-4">
-                <h2 class="h6 fw-bold mb-0">Copia individual por persona</h2>
+                <h2 class="h6 fw-bold mb-0">
+                    Copia individual por persona
+                    <x-info-tip text="Descarga únicamente los datos y turnos de un usuario concreto en formato JSON." />
+                </h2>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">

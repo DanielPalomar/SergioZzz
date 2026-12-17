@@ -4,6 +4,8 @@ use App\Enums\ShiftType;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\InstallController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SmtpSettingsController;
@@ -19,6 +21,15 @@ Route::get('/', function () {
 })->name('home');
 
 Route::view('/privacidad', 'legal.privacy')->name('privacy');
+
+// Modo instalación (solo accesible antes de completar la instalación inicial)
+Route::get('/instalar', [InstallController::class, 'index'])->name('install.index');
+Route::post('/instalar/probar-bd', [InstallController::class, 'testDatabase'])
+    ->middleware('throttle:15,1')
+    ->name('install.test-db');
+Route::post('/instalar', [InstallController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('install.store');
 
 Route::middleware('auth')->group(function (): void {
     // Calendario personal (cada usuario ve únicamente sus propios turnos)
@@ -47,18 +58,15 @@ Route::middleware('auth')->group(function (): void {
     // Alias /dashboard -> /calendario
     Route::get('/dashboard', fn () => redirect()->route('calendar.index'))->name('dashboard');
 
-    // Perfil, 2FA (correo y app autenticadora) y derechos RGPD
+    // Perfil, 2FA por correo, manual de usuario y derechos RGPD
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/perfil/2fa-email', [ProfileController::class, 'toggleEmailTwoFactor'])
         ->middleware(['password.confirm', 'throttle:6,1'])
         ->name('profile.two-factor-email.toggle');
-    Route::post('/perfil/2fa-app/iniciar', [ProfileController::class, 'twoFactorStart'])
-        ->middleware(['password.confirm', 'throttle:6,1'])
-        ->name('profile.two-factor-start');
-    Route::get('/perfil/2fa-app/configurar', [ProfileController::class, 'twoFactorSetup'])
-        ->middleware('password.confirm')
-        ->name('profile.two-factor-setup');
+    Route::get('/manual/usuario', [ManualController::class, 'userManual'])
+        ->middleware('throttle:20,1')
+        ->name('manuals.user');
     Route::post('/perfil/rgpd/aceptar', [ProfileController::class, 'acceptRgpd'])->name('profile.rgpd.accept');
     Route::get('/perfil/exportar-datos', [ProfileController::class, 'exportPersonalData'])
         ->middleware('throttle:10,1')
@@ -117,6 +125,10 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/sistema/reseteo', [SystemResetController::class, 'reset'])
             ->middleware('throttle:5,1')
             ->name('system.reset.execute');
+
+        Route::get('/manual/administrador', [ManualController::class, 'adminManual'])
+            ->middleware('throttle:20,1')
+            ->name('manuals.admin');
     });
 });
 

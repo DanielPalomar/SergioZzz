@@ -57,7 +57,10 @@
                     <div class="card-body p-4" x-data="{ scope: '{{ old('scope', 'all_shifts') }}' }">
                         <div class="mb-3">
                             <span class="tg-pill tg-pill-danger mb-2">Zona delicada</span>
-                            <h2 class="h5 fw-bold mb-1">Elige qué quieres resetear</h2>
+                            <h2 class="h5 fw-bold mb-1">
+                                Elige qué quieres resetear
+                                <x-info-tip text="Vaciar turnos mantiene las cuentas activas. El reseteo operativo o de fábrica elimina cuentas no administradoras conservando siempre tu acceso." />
+                            </h2>
                             <p class="small text-secondary mb-0">
                                 Esta acción no se puede deshacer. Te recomendamos descargar una copia de seguridad total antes de continuar.
                             </p>

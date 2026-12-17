@@ -21,52 +21,31 @@
 
     <div class="container">
         <div class="row g-4">
-            {{-- Seguridad y doble verificación --}}
+            {{-- Seguridad y doble verificación por correo --}}
             <div class="col-12 col-lg-6">
                 <section class="card h-100">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <h2 class="h5 fw-bold mb-0">Verificación en dos pasos</h2>
-                            <span class="tg-pill {{ $user->two_factor_email_enabled ? 'tg-pill-success' : '' }}">
-                                {{ $user->two_factor_email_enabled ? 'Activa por correo' : 'Desactivada' }}
-                            </span>
+                    <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h2 class="h5 fw-bold mb-0">
+                                    Verificación en dos pasos
+                                    <x-info-tip text="Al iniciar sesión recibirás un código de 6 dígitos en tu correo electrónico con validez de 5 minutos." />
+                                </h2>
+                                <span class="tg-pill {{ $user->two_factor_email_enabled ? 'tg-pill-success' : '' }}">
+                                    {{ $user->two_factor_email_enabled ? 'Activa por correo' : 'Desactivada' }}
+                                </span>
+                            </div>
+                            <p class="small text-secondary mb-0">
+                                Cuando inicies sesión, te enviaremos un código de 6 dígitos a <strong>{{ $user->email }}</strong> para confirmar tu acceso.
+                            </p>
                         </div>
-                        <p class="small text-secondary mb-3">
-                            Cuando entres desde un navegador, te mandaremos un código de 6 números a <strong>{{ $user->email }}</strong> para asegurarnos de que eres tú.
-                        </p>
+
                         <form method="POST" action="{{ route('profile.two-factor-email.toggle') }}">
                             @csrf
                             <button type="submit" class="btn {{ $user->two_factor_email_enabled ? 'btn-outline-danger' : 'btn-dark' }} btn-sm px-3">
                                 {{ $user->two_factor_email_enabled ? 'Desactivar verificación por correo' : 'Activar verificación por correo' }}
                             </button>
                         </form>
-
-                        <hr class="my-4 opacity-25">
-
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div>
-                                <h3 class="h6 fw-bold mb-0">App autenticadora</h3>
-                                <p class="small text-secondary mb-0">Opcional si prefieres usar Google o Microsoft Authenticator.</p>
-                            </div>
-                            @if ($user->hasTotpTwoFactor())
-                                <span class="tg-pill tg-pill-success">Vinculada</span>
-                            @endif
-                        </div>
-
-                        <div class="mt-3">
-                            @if (! $user->hasTotpTwoFactor())
-                                <form method="POST" action="{{ route('profile.two-factor-start') }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-soft btn-sm px-3">Vincular con código QR</button>
-                                </form>
-                            @else
-                                <form method="POST" action="{{ route('two-factor.disable') }}" data-confirm="¿Seguro que quieres desvincular tu app autenticadora?" data-confirm-title="Desvincular app">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Desvincular app</button>
-                                </form>
-                            @endif
-                        </div>
                     </div>
                 </section>
             </div>
@@ -77,7 +56,10 @@
                     <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h2 class="h5 fw-bold mb-0">Tus datos y privacidad</h2>
+                                <h2 class="h5 fw-bold mb-0">
+                                    Tus datos y privacidad
+                                    <x-info-tip text="Conforme al Art. 20 del RGPD puedes descargar en cualquier momento una copia portable en JSON con tu perfil, turnos e historial." />
+                                </h2>
                                 @if ($user->rgpd_accepted_at)
                                     <span class="tg-pill tg-pill-success">Confirmada</span>
                                 @else
@@ -85,7 +67,7 @@
                                 @endif
                             </div>
                             <p class="small text-secondary mb-3">
-                                Tu calendario es solo tuyo. Cuando quieras puedes descargar una copia limpia con tu perfil, tus turnos y tu historial de accesos.
+                                Tu calendario es privado. Puedes descargar una copia en JSON con tus turnos y tu historial de accesos.
                             </p>
                             @if ($user->rgpd_accepted_at)
                                 <p class="small text-secondary mb-0">
@@ -100,6 +82,9 @@
                             </a>
                             <a href="{{ route('privacy') }}" class="btn btn-soft btn-sm px-3">
                                 Leer política
+                            </a>
+                            <a href="{{ route('manuals.user') }}" data-no-loading class="btn btn-soft btn-sm px-3">
+                                Manual de usuario (PDF)
                             </a>
                             @if (! $user->rgpd_accepted_at)
                                 <form method="POST" action="{{ route('profile.rgpd.accept') }}">
@@ -179,7 +164,10 @@
                     <div class="card-body p-4" x-data="{ scope: '{{ old('scope', 'all') }}' }">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                             <div>
-                                <h2 class="h5 fw-bold mb-0">Resetear mi calendario</h2>
+                                <h2 class="h5 fw-bold mb-0">
+                                    Resetear mi calendario
+                                    <x-info-tip text="Borra solo tus propios turnos (de un año o todos) sin afectar a tu cuenta ni a otros usuarios." />
+                                </h2>
                                 <p class="small text-secondary mb-0">
                                     Vacía tus propios turnos si quieres empezar de cero. Esto solo afecta a tu calendario personal ({{ $ownShiftsCount }} turno(s) actuales) y no borra tu cuenta.
                                 </p>

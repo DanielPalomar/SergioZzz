@@ -85,23 +85,53 @@ class SmtpAndInstallerTest extends TestCase
         Mail::assertSent(SmtpTestMail::class, fn (SmtpTestMail $mail) => $mail->hasTo('destino@turnoges.test'));
     }
 
-    public function test_public_installer_is_removed_and_admin_has_private_system_configuration_view(): void
+    public function test_installer_mode_operational_lock_and_manual_pdfs_work(): void
     {
         $admin = $this->makeUser(UserRole::ADMIN);
         $worker = $this->makeUser(UserRole::USER);
 
-        // La página pública /instalar ya no existe (404) y / carga la página de inicio
+        // En modo operativo (por defecto en tests): /instalar devuelve 404 y / carga la página de inicio
         $this->get('/instalar')->assertNotFound();
         $this->get('/')->assertOk()->assertSee('Turnoges');
 
+        // Manuales PDF: usuario puede bajar el suyo pero no el de administrador
+        $this->actingAs($worker)->get(route('manuals.user'))->assertOk();
+        $this->actingAs($worker)->get(route('manuals.admin'))->assertForbidden();
+        $this->actingAs($admin)->get(route('manuals.admin'))->assertOk();
+
         // Usuario normal no puede acceder a la vista de configuración del sistema
         $this->actingAs($worker)->get(route('system.general.index'))->assertForbidden();
-
-        // Admin accede a su vista propia de configuración general (sin exponer formulario de BD)
         $this->actingAs($admin)
             ->get(route('system.general.index'))
             ->assertOk()
-            ->assertSee('Configuración del sistema')
-            ->assertDontSee('Actualizar conexión BD');
+            ->assertSee('Configuración del sistema');
+
+        // En modo instalación (sin installed.lock), / redirige a /instalar y probar-bd funciona
+        $service = app(InstallationService::class);
+        $hadLock = file_exists($service->lockPath());
+        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+
+        try {
+            Config::set('app.installer_test_mode', true);
+            $service->markUninstalled();
+
+            $this->get('/')->assertRedirect(route('install.index'));
+            $this->get(route('install.index'))->assertOk()->assertSee('Instalar Turnoges');
+
+            $this->postJson(route('install.test-db'), [
+                'db_connection' => 'sqlite',
+                'db_database' => ':memory:',
+            ])->assertOk()->assertJsonPath('ok', true);
+
+            $service->markInstalled('https://turnoges.soportetecnico.online');
+            $this->get(route('install.index'))->assertNotFound();
+        } finally {
+            Config::set('app.installer_test_mode', false);
+            if ($hadLock && $originalLock !== null) {
+                file_put_contents($service->lockPath(), $originalLock);
+            } else {
+                $service->markUninstalled();
+            }
+        }
     }
 }
