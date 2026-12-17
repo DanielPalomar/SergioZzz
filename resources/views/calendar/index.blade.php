@@ -756,12 +756,61 @@
                 }
             };
 
+            const autoAdvanceSwitch = document.getElementById('autoAdvanceSwitch');
+            if (autoAdvanceSwitch) {
+                try {
+                    const savedAuto = localStorage.getItem('tg_auto_advance');
+                    if (savedAuto !== null) {
+                        autoAdvanceSwitch.checked = savedAuto === '1';
+                    }
+                    autoAdvanceSwitch.addEventListener('change', () => {
+                        try {
+                            localStorage.setItem('tg_auto_advance', autoAdvanceSwitch.checked ? '1' : '0');
+                        } catch (e) {}
+                    });
+                } catch (e) {}
+            }
+
+            const addDaysToIso = (isoDate, delta) => {
+                const [y, m, d] = isoDate.split('-').map(Number);
+                const dt = new Date(Date.UTC(y, m - 1, d + delta));
+                const yy = dt.getUTCFullYear();
+                const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+                const dd = String(dt.getUTCDate()).padStart(2, '0');
+                return `${yy}-${mm}-${dd}`;
+            };
+
+            let shiftRequestQueue = Promise.resolve();
+            let navigatingMonth = false;
+            const navigateToMonthDay = (isoDate) => {
+                if (navigatingMonth) return;
+                navigatingMonth = true;
+                const targetMonth = isoDate.slice(0, 7);
+                showQuickFeedback('Cambiando de mes...');
+                shiftRequestQueue.finally(() => {
+                    window.location.href = `{{ route('calendar.index') }}?month=${encodeURIComponent(targetMonth)}&day=${encodeURIComponent(isoDate)}`;
+                });
+            };
+
             window.mdAdvanceDay = (step = 1) => {
                 const idx = daysList.findIndex((d) => d.date === selectedDate);
-                if (idx >= 0 && idx + step < daysList.length && idx + step >= 0) {
-                    selectedDate = daysList[idx + step].date;
-                    syncDockForSelected();
+                const currentDay = idx >= 0 ? daysList[idx] : null;
+                const nextIdx = idx + step;
+                const nextDay = nextIdx >= 0 && nextIdx < daysList.length ? daysList[nextIdx] : null;
+
+                // Si cruzamos del mes actual a otro mes o llegamos al límite del tablero, pasamos de mes automáticamente
+                if (!nextDay) {
+                    navigateToMonthDay(addDaysToIso(selectedDate, step));
+                    return;
                 }
+
+                if (currentDay?.inMonth && !nextDay.inMonth) {
+                    navigateToMonthDay(nextDay.date);
+                    return;
+                }
+
+                selectedDate = nextDay.date;
+                syncDockForSelected();
             };
 
             const showQuickFeedback = (msg) => {
@@ -844,13 +893,12 @@
 
             const shiftTypesMeta = @json($shiftTypesMetaJson);
             const dayVersions = new Map();
-            let shiftRequestQueue = Promise.resolve();
 
             window.mdQuickAssign = (shiftTypeKey) => {
                 const current = selectedDate;
                 const day = daysMap.get(current);
                 const meta = shiftTypesMeta[shiftTypeKey];
-                if (!day || !meta) return;
+                if (!day || !meta || navigatingMonth) return;
 
                 if (shiftTypeKey === 'libre_cambio') {
                     detailTypeSelect.value = shiftTypeKey;
@@ -865,7 +913,7 @@
                 const opVersion = (dayVersions.get(current) || 0) + 1;
                 dayVersions.set(current, opVersion);
 
-                // Actualización optimista + avance inmediato para evitar saltos al pulsar rápido
+                // Actualización optimista inmediata
                 day.shift = {
                     id: prevShift?.id ?? null,
                     shift_type: meta.shift_type,
@@ -890,13 +938,7 @@
                 renderDayCell(current);
                 showQuickFeedback(`Asignado: ${meta.label}`);
 
-                if (document.getElementById('autoAdvanceSwitch')?.checked) {
-                    window.mdAdvanceDay(1);
-                } else {
-                    syncDockForSelected();
-                }
-
-                // Encolamos las peticiones en orden estricto para evitar condiciones de carrera
+                // Encolamos primero la petición para que un cambio de mes espere a guardarla
                 shiftRequestQueue = shiftRequestQueue.then(async () => {
                     try {
                         const res = await fetch("{{ route('calendar.shifts.upsert') }}", {
@@ -943,11 +985,18 @@
                         }
                     }
                 });
+
+                if (document.getElementById('autoAdvanceSwitch')?.checked) {
+                    window.mdAdvanceDay(1);
+                } else {
+                    syncDockForSelected();
+                }
             };
 
             window.mdQuickClear = () => {
                 const current = selectedDate;
                 const day = daysMap.get(current);
+                if (navigatingMonth) return;
                 if (!day || !day.shift) {
                     if (document.getElementById('autoAdvanceSwitch')?.checked) {
                         window.mdAdvanceDay(1);
@@ -962,12 +1011,6 @@
                 day.shift = null;
                 renderDayCell(current);
                 showQuickFeedback('Día limpiado');
-
-                if (document.getElementById('autoAdvanceSwitch')?.checked) {
-                    window.mdAdvanceDay(1);
-                } else {
-                    syncDockForSelected();
-                }
 
                 shiftRequestQueue = shiftRequestQueue.then(async () => {
                     const shiftId = prevShift.id || day.shift?.id;
@@ -1003,6 +1046,12 @@
                         }
                     }
                 });
+
+                if (document.getElementById('autoAdvanceSwitch')?.checked) {
+                    window.mdAdvanceDay(1);
+                } else {
+                    syncDockForSelected();
+                }
             };
 
             syncDockForSelected();

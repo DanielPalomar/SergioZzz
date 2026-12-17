@@ -33,6 +33,7 @@ class CalendarController extends Controller
 
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
+            'day' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
         $month = Carbon::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'))->locale('es');
@@ -110,9 +111,14 @@ class CalendarController extends Controller
                 ];
             });
 
-        $selectedDefaultDate = $month->format('Y-m') === now()->format('Y-m')
-            ? now()->toDateString()
-            : $monthStart->toDateString();
+        $requestedDay = $validated['day'] ?? null;
+        if ($requestedDay !== null && $requestedDay >= $calendarStart->toDateString() && $requestedDay <= $calendarEnd->toDateString()) {
+            $selectedDefaultDate = $requestedDay;
+        } else {
+            $selectedDefaultDate = $month->format('Y-m') === now()->format('Y-m')
+                ? now()->toDateString()
+                : $monthStart->toDateString();
+        }
 
         return view('calendar.index', [
             'month' => $month,
