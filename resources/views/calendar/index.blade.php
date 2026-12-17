@@ -26,6 +26,9 @@
             'isToday' => $day['date']->isToday(),
             'isSaturday' => $day['isSaturday'],
             'isSunday' => $day['isSunday'],
+            'isHoliday' => (bool) ($day['isHoliday'] ?? false),
+            'isNationalHoliday' => (bool) ($day['isNationalHoliday'] ?? false),
+            'holidayName' => (string) ($day['holidayName'] ?? ''),
             'shift' => $shift ? [
                 'id' => $shift->id,
                 'shift_type' => $shift->shift_type->value,
@@ -162,22 +165,30 @@
                                 @endphp
                                 <button
                                     type="button"
-                                    class="md-day {{ $shift ? 'has-shift' : '' }} {{ $day['inMonth'] ? '' : 'is-other-month' }} {{ $day['date']->isToday() ? 'is-today' : '' }} {{ $day['isSaturday'] ? 'is-sat' : '' }} {{ $day['isSunday'] ? 'is-sun' : '' }}"
+                                    class="md-day {{ $shift ? 'has-shift' : '' }} {{ $day['inMonth'] ? '' : 'is-other-month' }} {{ $day['date']->isToday() ? 'is-today' : '' }} {{ $day['isSaturday'] ? 'is-sat' : '' }} {{ $day['isSunday'] ? 'is-sun' : '' }} {{ ($day['isHoliday'] ?? false) ? 'is-holiday' : '' }}"
                                     style="{{ $tileStyle }}"
                                     data-date="{{ $day['dateString'] }}"
                                     data-shift-type="{{ $shift?->shift_type?->value ?? '' }}"
                                     onclick="window.mdSelectDay('{{ $day['dateString'] }}')"
                                 >
-                                    <div class="md-day-top">
-                                        <span class="md-day-num">{{ $day['date']->day }}</span>
-                                        <span class="md-day-flags d-none d-md-inline-flex" data-slot-top-badge>
-                                            @if ($shift?->is_swap)
-                                                <span title="Cambio de turno">⇄</span>
-                                            @endif
-                                            @if ($shift?->notes)
-                                                <span title="Tiene nota">•</span>
-                                            @endif
-                                        </span>
+                                    <div class="w-100">
+                                        <div class="md-day-top">
+                                            <span class="md-day-num">{{ $day['date']->day }}</span>
+                                            <span class="md-day-flags" data-slot-top-badge>
+                                                @if ($day['isHoliday'] ?? false)
+                                                    <span class="md-holiday-dot d-md-none" title="{{ $day['holidayName'] ?: 'Festivo' }}"></span>
+                                                @endif
+                                                @if ($shift?->is_swap)
+                                                    <span class="d-none d-md-inline" title="Cambio de turno">⇄</span>
+                                                @endif
+                                                @if ($shift?->notes)
+                                                    <span class="d-none d-md-inline" title="Tiene nota">•</span>
+                                                @endif
+                                            </span>
+                                        </div>
+                                        <div class="md-holiday-label d-none d-md-block {{ ($day['isHoliday'] ?? false) ? '' : 'd-none' }}" data-slot-holiday title="{{ $day['holidayName'] ?? '' }}">
+                                            {{ ($day['isHoliday'] ?? false) ? ($day['holidayName'] ?: 'Festivo') : '' }}
+                                        </div>
                                     </div>
 
                                     <div class="w-100 mt-auto" data-slot-body>
@@ -236,6 +247,23 @@
                         <div class="d-flex align-items-center justify-content-between gap-2">
                             <div class="fw-bold small" id="dockSelectedDateLabel">—</div>
                             <span id="dockSelectedShiftPill" class="tg-pill">Libre</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
+                            <button type="button" id="dockHolidayToggleBtn" class="md-holiday-toggle-btn" onclick="window.mdToggleHoliday()">
+                                <span class="md-holiday-dot"></span>
+                                <span id="dockHolidayToggleText">Marcar festivo</span>
+                            </button>
+                            <div id="dockHolidayNameWrap" class="d-none flex-grow-1">
+                                <input
+                                    type="text"
+                                    id="dockHolidayNameInput"
+                                    class="form-control form-control-sm py-0 px-2"
+                                    style="font-size: 0.74rem; height: 26px;"
+                                    maxlength="120"
+                                    placeholder="Nombre del festivo"
+                                    onchange="window.mdSaveHolidayName()"
+                                >
+                            </div>
                         </div>
                     </div>
 
@@ -534,8 +562,27 @@
 
                 const topBadge = btn.querySelector('[data-slot-top-badge]');
                 const bodySlot = btn.querySelector('[data-slot-body]');
+                const holidaySlot = btn.querySelector('[data-slot-holiday]');
                 topBadge.replaceChildren();
                 bodySlot.replaceChildren();
+
+                btn.classList.toggle('is-holiday', Boolean(day.isHoliday));
+                if (day.isHoliday) {
+                    const mobileDot = document.createElement('span');
+                    mobileDot.className = 'md-holiday-dot d-md-none';
+                    mobileDot.title = day.holidayName || 'Festivo';
+                    topBadge.appendChild(mobileDot);
+
+                    if (holidaySlot) {
+                        holidaySlot.textContent = day.holidayName || 'Festivo';
+                        holidaySlot.title = day.holidayName || 'Festivo';
+                        holidaySlot.className = 'md-holiday-label d-none d-md-block';
+                    }
+                } else if (holidaySlot) {
+                    holidaySlot.textContent = '';
+                    holidaySlot.title = '';
+                    holidaySlot.className = 'md-holiday-label d-none';
+                }
 
                 if (day.shift) {
                     const s = day.shift;
@@ -546,12 +593,14 @@
 
                     if (s.is_swap) {
                         const swapFlag = document.createElement('span');
+                        swapFlag.className = 'd-none d-md-inline';
                         swapFlag.title = 'Cambio de turno';
                         swapFlag.textContent = '⇄';
                         topBadge.appendChild(swapFlag);
                     }
                     if (s.notes) {
                         const noteFlag = document.createElement('span');
+                        noteFlag.className = 'd-none d-md-inline';
                         noteFlag.title = 'Tiene nota';
                         noteFlag.textContent = '•';
                         topBadge.appendChild(noteFlag);
@@ -639,6 +688,17 @@
                 });
 
                 document.getElementById('dockSelectedDateLabel').textContent = day.dateLabel;
+                const holidayBtn = document.getElementById('dockHolidayToggleBtn');
+                const holidayText = document.getElementById('dockHolidayToggleText');
+                const holidayWrap = document.getElementById('dockHolidayNameWrap');
+                const holidayInput = document.getElementById('dockHolidayNameInput');
+                if (holidayBtn && holidayText && holidayWrap && holidayInput) {
+                    holidayBtn.classList.toggle('is-active', Boolean(day.isHoliday));
+                    holidayText.textContent = day.isHoliday ? 'Festivo' : 'Marcar festivo';
+                    holidayWrap.classList.toggle('d-none', !day.isHoliday);
+                    holidayInput.value = day.isHoliday ? (day.holidayName || 'Festivo') : '';
+                }
+
                 const pill = document.getElementById('dockSelectedShiftPill');
                 if (day.shift) {
                     pill.textContent = day.shift.label + (day.shift.hours > 0 ? ` · ${formatHours(day.shift.hours)}h` : '');
@@ -701,6 +761,75 @@
                 fb.classList.remove('d-none');
                 clearTimeout(window._mdFbTimer);
                 window._mdFbTimer = setTimeout(() => fb.classList.add('d-none'), 1600);
+            };
+
+            window.mdToggleHoliday = async () => {
+                const current = selectedDate;
+                const day = daysMap.get(current);
+                if (!day) return;
+
+                const nextState = !Boolean(day.isHoliday);
+                const inputVal = document.getElementById('dockHolidayNameInput')?.value?.trim() || '';
+
+                try {
+                    const res = await fetch("{{ route('calendar.holidays.toggle') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({
+                            date: current,
+                            is_holiday: nextState,
+                            name: nextState ? (inputVal || day.holidayName || 'Festivo') : null,
+                        }),
+                    });
+
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    day.isHoliday = Boolean(data.is_holiday);
+                    day.holidayName = data.holiday_name || '';
+                    renderDayCell(current);
+                    syncDockForSelected();
+                    showQuickFeedback(day.isHoliday ? 'Marcado como festivo' : 'Festivo quitado');
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            window.mdSaveHolidayName = async () => {
+                const current = selectedDate;
+                const day = daysMap.get(current);
+                if (!day || !day.isHoliday) return;
+
+                const inputVal = document.getElementById('dockHolidayNameInput')?.value?.trim() || 'Festivo';
+
+                try {
+                    const res = await fetch("{{ route('calendar.holidays.toggle') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({
+                            date: current,
+                            is_holiday: true,
+                            name: inputVal,
+                        }),
+                    });
+
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    day.holidayName = data.holiday_name || 'Festivo';
+                    renderDayCell(current);
+                    showQuickFeedback('Nombre del festivo guardado');
+                } catch (e) {
+                    console.error(e);
+                }
             };
 
             window.mdQuickAssign = async (shiftTypeKey) => {

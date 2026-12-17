@@ -42,6 +42,9 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/calendario/turnos/{shift}', [CalendarController::class, 'destroy'])
         ->middleware('throttle:60,1')
         ->name('calendar.shifts.destroy');
+    Route::post('/calendario/festivos', [CalendarController::class, 'toggleHoliday'])
+        ->middleware('throttle:60,1')
+        ->name('calendar.holidays.toggle');
 
     // Informes personales (mensual, anual y turnos cambiados + PDF/Excel)
     Route::get('/informes', [ReportController::class, 'index'])->name('reports.index');

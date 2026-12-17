@@ -5,18 +5,25 @@ namespace App\Http\Controllers;
 use App\Enums\ShiftType;
 use App\Models\Shift;
 use App\Models\User;
+use App\Models\UserHoliday;
+use App\Services\SpainHolidayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CalendarController extends Controller
 {
+    public function __construct(
+        private readonly SpainHolidayService $spainHolidays,
+    ) {}
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Shift::class);
@@ -68,16 +75,40 @@ class CalendarController extends Controller
             ->orderBy('date')
             ->get();
 
+        $nationalHolidays = $this->spainHolidays->forRange($calendarStart, $calendarEnd);
+        $customHolidays = Schema::hasTable('user_holidays')
+            ? UserHoliday::query()
+                ->where('user_id', $user->id)
+                ->whereBetween('date', [$calendarStart->toDateString(), $calendarEnd->toDateString()])
+                ->get()
+                ->keyBy(fn (UserHoliday $h): string => $h->date->toDateString())
+            : collect();
+
         $days = collect($calendarStart->daysUntil($calendarEnd))
-            ->map(fn (Carbon $day): array => [
-                'date' => $day,
-                'dateString' => $day->toDateString(),
-                'inMonth' => $day->month === $month->month,
-                'isWeekend' => $day->isWeekend(),
-                'isSunday' => $day->isSunday(),
-                'isSaturday' => $day->isSaturday(),
-                'shift' => $shiftsByDate->get($day->toDateString()),
-            ]);
+            ->map(function (Carbon $day) use ($month, $shiftsByDate, $nationalHolidays, $customHolidays): array {
+                $dateStr = $day->toDateString();
+                $nationalName = $nationalHolidays[$dateStr] ?? null;
+                /** @var UserHoliday|null $custom */
+                $custom = $customHolidays->get($dateStr);
+
+                $isHoliday = $custom !== null ? (bool) $custom->is_holiday : ($nationalName !== null);
+                $holidayName = $isHoliday
+                    ? (filled($custom?->name) ? $custom->name : ($nationalName ?? 'Festivo'))
+                    : '';
+
+                return [
+                    'date' => $day,
+                    'dateString' => $dateStr,
+                    'inMonth' => $day->month === $month->month,
+                    'isWeekend' => $day->isWeekend(),
+                    'isSunday' => $day->isSunday(),
+                    'isSaturday' => $day->isSaturday(),
+                    'isHoliday' => $isHoliday,
+                    'isNationalHoliday' => $nationalName !== null,
+                    'holidayName' => $holidayName,
+                    'shift' => $shiftsByDate->get($dateStr),
+                ];
+            });
 
         $selectedDefaultDate = $month->format('Y-m') === now()->format('Y-m')
             ? now()->toDateString()
@@ -358,6 +389,60 @@ class CalendarController extends Controller
         return redirect()
             ->route('calendar.index', ['month' => $month->format('Y-m')])
             ->with('status', 'shift-deleted');
+    }
+
+    public function toggleHoliday(Request $request): RedirectResponse|JsonResponse
+    {
+        Gate::authorize('create', Shift::class);
+
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'is_holiday' => ['required', 'boolean'],
+            'name' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $dateStr = $validated['date'];
+        $dateCarbon = Carbon::createFromFormat('Y-m-d', $dateStr);
+        $nationalName = $this->spainHolidays->forYear($dateCarbon->year)[$dateStr] ?? null;
+        $wantHoliday = (bool) $validated['is_holiday'];
+        $cleanName = trim((string) ($validated['name'] ?? ''));
+
+        if ($wantHoliday && $nationalName !== null && ($cleanName === '' || $cleanName === $nationalName)) {
+            UserHoliday::query()
+                ->where('user_id', $user->id)
+                ->whereDate('date', $dateStr)
+                ->delete();
+        } elseif (! $wantHoliday && $nationalName === null) {
+            UserHoliday::query()
+                ->where('user_id', $user->id)
+                ->whereDate('date', $dateStr)
+                ->delete();
+        } else {
+            UserHoliday::updateOrCreate(
+                ['user_id' => $user->id, 'date' => $dateStr],
+                [
+                    'is_holiday' => $wantHoliday,
+                    'name' => $wantHoliday ? ($cleanName !== '' ? $cleanName : ($nationalName ?? 'Festivo')) : null,
+                ]
+            );
+        }
+
+        $finalName = $wantHoliday ? ($cleanName !== '' ? $cleanName : ($nationalName ?? 'Festivo')) : '';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'date' => $dateStr,
+                'is_holiday' => $wantHoliday,
+                'holiday_name' => $finalName,
+            ]);
+        }
+
+        return redirect()
+            ->route('calendar.index', ['month' => $dateCarbon->format('Y-m')])
+            ->with('status', $wantHoliday ? 'Día marcado como festivo.' : 'Marca de festivo quitada.');
     }
 
     /**

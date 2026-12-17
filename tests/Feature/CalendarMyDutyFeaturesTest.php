@@ -179,4 +179,52 @@ class CalendarMyDutyFeaturesTest extends TestCase
         $this->assertSame('settled', $shift->swap_direction);
         $this->assertNotNull($shift->swap_return_date);
     }
+
+    public function test_calendar_marks_national_holidays_and_allows_toggling_custom_holidays(): void
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser();
+
+        // Diciembre 2026 incluye Día de la Constitución, Inmaculada y Navidad
+        $this->actingAs($owner)
+            ->get(route('calendar.index', ['month' => '2026-12']))
+            ->assertOk()
+            ->assertSee('Navidad')
+            ->assertSee('Día de la Constitución');
+
+        // Marcar un festivo local personalizado y poder asignar un turno ese mismo día
+        $this->actingAs($owner)
+            ->postJson(route('calendar.holidays.toggle'), [
+                'date' => '2026-12-10',
+                'is_holiday' => true,
+                'name' => 'Fiesta local',
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_holiday', true)
+            ->assertJsonPath('holiday_name', 'Fiesta local');
+
+        $this->actingAs($owner)
+            ->postJson(route('calendar.shifts.upsert'), [
+                'date' => '2026-12-10',
+                'shift_type' => ShiftType::MANANA->value,
+                'view_month' => '2026-12',
+            ])
+            ->assertOk()
+            ->assertJsonPath('shift.shift_type', ShiftType::MANANA->value);
+
+        // El otro usuario no ve el festivo personalizado del dueño
+        $this->actingAs($other)
+            ->get(route('calendar.index', ['month' => '2026-12']))
+            ->assertOk()
+            ->assertDontSee('Fiesta local');
+
+        // El dueño puede desmarcar un festivo nacional (Navidad) para su calendario
+        $this->actingAs($owner)
+            ->postJson(route('calendar.holidays.toggle'), [
+                'date' => '2026-12-25',
+                'is_holiday' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_holiday', false);
+    }
 }
