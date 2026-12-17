@@ -1,9 +1,6 @@
 <x-guest-layout>
     <div class="mb-4">
-        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-            <h1 class="h4 fw-bold mb-0">Iniciar sesión</h1>
-            <x-info-tip text="Las cuentas las crea el administrador. Cada usuario accede únicamente a su propio calendario." />
-        </div>
+        <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
         <p class="text-secondary small mb-0">Accede con tu correo y contraseña para ver tu cuadrante.</p>
     </div>
 

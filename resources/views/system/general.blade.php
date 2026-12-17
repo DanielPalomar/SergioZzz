@@ -16,10 +16,7 @@
                 <section class="card h-100">
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                            <h2 class="h5 fw-bold mb-0">
-                                Ajustes generales y copias
-                                <x-info-tip text="Configura el nombre visible, la URL pública, el plazo RGPD y la clave AES-256 para las copias ZIP." />
-                            </h2>
+                            <h2 class="h5 fw-bold mb-0">Ajustes generales y copias</h2>
                             <a href="{{ route('manuals.admin') }}" data-no-loading class="btn btn-soft btn-sm px-3">Manual admin (PDF)</a>
                         </div>
                         <p class="small text-secondary mb-3">Nombre de la aplicación, URL pública, clave de copias ZIP y plazo RGPD.</p>
@@ -86,10 +83,7 @@
                 <section class="card h-100">
                     <div class="card-body p-4" x-data="{ mailer: '{{ old('mail_mailer', $settings['mail_mailer']) }}' }">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                            <h2 class="h5 fw-bold mb-0">
-                                Correo saliente (SMTP)
-                                <x-info-tip text="Servidor de correo que usa Turnoges para enviar códigos de verificación en dos pasos (2FA) y recuperación de contraseñas." />
-                            </h2>
+                            <h2 class="h5 fw-bold mb-0">Correo saliente (SMTP)</h2>
                             <div class="d-flex gap-1">
                                 <button type="button" class="btn btn-sm btn-soft" onclick="window.applySmtpPreset('ssl', 465)">SSL · 465</button>
                                 <button type="button" class="btn btn-sm btn-soft" onclick="window.applySmtpPreset('tls', 587)">STARTTLS · 587</button>

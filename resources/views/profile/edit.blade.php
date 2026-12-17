@@ -27,10 +27,7 @@
                     <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h2 class="h5 fw-bold mb-0">
-                                    Verificación en dos pasos
-                                    <x-info-tip text="Al iniciar sesión recibirás un código de 6 dígitos en tu correo electrónico con validez de 5 minutos." />
-                                </h2>
+                                <h2 class="h5 fw-bold mb-0">Verificación en dos pasos</h2>
                                 <span class="tg-pill {{ $user->two_factor_email_enabled ? 'tg-pill-success' : '' }}">
                                     {{ $user->two_factor_email_enabled ? 'Activa por correo' : 'Desactivada' }}
                                 </span>
@@ -56,10 +53,7 @@
                     <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h2 class="h5 fw-bold mb-0">
-                                    Tus datos y privacidad
-                                    <x-info-tip text="Conforme al Art. 20 del RGPD puedes descargar en cualquier momento una copia portable en JSON con tu perfil, turnos e historial." />
-                                </h2>
+                                <h2 class="h5 fw-bold mb-0">Tus datos y privacidad</h2>
                                 @if ($user->rgpd_accepted_at)
                                     <span class="tg-pill tg-pill-success">Confirmada</span>
                                 @else
@@ -164,10 +158,7 @@
                     <div class="card-body p-4" x-data="{ scope: '{{ old('scope', 'all') }}' }">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                             <div>
-                                <h2 class="h5 fw-bold mb-0">
-                                    Resetear mi calendario
-                                    <x-info-tip text="Borra solo tus propios turnos (de un año o todos) sin afectar a tu cuenta ni a otros usuarios." />
-                                </h2>
+                                <h2 class="h5 fw-bold mb-0">Resetear mi calendario</h2>
                                 <p class="small text-secondary mb-0">
                                     Vacía tus propios turnos si quieres empezar de cero. Esto solo afecta a tu calendario personal ({{ $ownShiftsCount }} turno(s) actuales) y no borra tu cuenta.
                                 </p>

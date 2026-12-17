@@ -210,16 +210,10 @@
                     {{-- TAB 1: ASIGNACIÓN RÁPIDA --}}
                     <div id="dockPaneKeypad">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-secondary">
-                                Selecciona un turno:
-                                <x-info-tip text="Mañana y Tarde suman 7h, Noche 10h y los turnos dobles suman ambas jornadas (14h o 17h)." />
-                            </span>
+                            <span class="small text-secondary">Selecciona un turno:</span>
                             <div class="form-check form-switch mb-0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="autoAdvanceSwitch" checked>
-                                <label class="form-check-label small fw-medium" for="autoAdvanceSwitch">
-                                    Avance auto
-                                    <x-info-tip text="Al pulsar un turno pasa automáticamente al día siguiente del calendario." />
-                                </label>
+                                <label class="form-check-label small fw-medium" for="autoAdvanceSwitch">Avance auto</label>
                             </div>
                         </div>
 
@@ -330,10 +324,7 @@
             <section class="card mb-4 overflow-hidden">
                 <div class="card-header py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
-                        <h2 class="h6 fw-bold mb-0">
-                            Cambios pendientes de devolver
-                            <x-info-tip text="Aquí aparecen los turnos cambiados sin fecha de devolución para saber siempre quién te debe un turno o a quién se lo debes." />
-                        </h2>
+                        <h2 class="h6 fw-bold mb-0">Cambios pendientes de devolver</h2>
                         <p class="small text-secondary mb-0">Control rápido de turnos que te deben o que tienes pendientes de devolver.</p>
                     </div>
                     <span class="tg-pill tg-pill-warning">{{ $pendingSwaps->count() }} pendiente(s)</span>
