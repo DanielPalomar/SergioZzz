@@ -8,23 +8,21 @@
         'two_factor_email_sent' => ['Código enviado al correo', 'tg-pill-primary'],
         'two_factor_email_enabled' => ['2FA correo activado', 'tg-pill-primary'],
         'two_factor_email_disabled' => ['2FA correo desactivado', 'tg-pill-warning'],
-        'two_factor_totp_confirmed' => ['App 2FA vinculada', 'tg-pill-primary'],
-        'two_factor_totp_disabled' => ['App 2FA desvinculada', 'tg-pill-warning'],
         'rgpd_consent_recorded' => ['Privacidad aceptada', 'tg-pill-success'],
         'user_calendar_reset' => ['Calendario personal vaciado', 'tg-pill-warning'],
-        'admin_reset_user_shifts' => ['Admin vació turnos de usuario', 'tg-pill-warning'],
-        'admin_reset_all_shifts' => ['Admin vació todos los turnos', 'tg-pill-danger'],
-        'admin_reset_operational' => ['Reseteo operativo del sistema', 'tg-pill-danger'],
-        'admin_reset_factory' => ['Reseteo de fábrica completo', 'tg-pill-danger'],
-        'smtp_settings_updated' => ['Configuración SMTP actualizada', 'tg-pill-primary'],
-        'smtp_test_sent' => ['Correo SMTP de prueba enviado', 'tg-pill-success'],
-        'system_settings_updated' => ['Ajustes generales actualizados', 'tg-pill-primary'],
-        'database_settings_updated' => ['Conexión de BD actualizada', 'tg-pill-warning'],
-        'backup_restored' => ['Copia de seguridad restaurada', 'tg-pill-warning'],
+        'admin_reset_user_shifts' => ['Turnos de usuario vaciados', 'tg-pill-warning'],
+        'admin_reset_all_shifts' => ['Todos los turnos vaciados', 'tg-pill-danger'],
+        'admin_reset_operational' => ['Reseteo operativo', 'tg-pill-danger'],
+        'admin_reset_factory' => ['Reseteo de fábrica', 'tg-pill-danger'],
+        'smtp_settings_updated' => ['SMTP actualizado', 'tg-pill-primary'],
+        'smtp_test_sent' => ['Prueba SMTP enviada', 'tg-pill-success'],
+        'system_settings_updated' => ['Ajustes actualizados', 'tg-pill-primary'],
+        'database_settings_updated' => ['Conexión BD actualizada', 'tg-pill-warning'],
+        'backup_restored' => ['Copia restaurada', 'tg-pill-warning'],
     ];
 
     $moduleLabels = [
-        'users' => 'Equipo',
+        'users' => 'Personas',
         'shifts' => 'Turnos',
     ];
 
@@ -40,12 +38,12 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
                 <h1 class="h4 fw-bold mb-0">Registro de actividad</h1>
-                <p class="small text-secondary mb-0">Seguimiento claro de accesos, verificaciones y cambios para cumplimiento RGPD.</p>
+                <p class="small text-secondary mb-0">Accesos, verificaciones y cambios recientes en el sistema.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <x-admin-nav />
                 <form method="GET" action="{{ route('audit.index') }}" class="d-flex gap-2">
-                    <input type="search" name="search" value="{{ $search }}" class="form-control form-control-sm" placeholder="Buscar persona o IP...">
+                    <input type="search" name="search" value="{{ $search }}" class="form-control form-control-sm" placeholder="Persona o IP...">
                     <button type="submit" class="btn btn-soft btn-sm px-3">Filtrar</button>
                 </form>
             </div>
@@ -63,7 +61,7 @@
                         <table class="table table-hover align-middle mb-0 small">
                             <thead>
                                 <tr>
-                                    <th class="ps-4">Cuándo</th>
+                                    <th class="ps-4">Fecha</th>
                                     <th>Evento</th>
                                     <th>Persona</th>
                                     <th class="pe-4">IP</th>
@@ -99,10 +97,10 @@
                         <table class="table table-hover align-middle mb-0 small">
                             <thead>
                                 <tr>
-                                    <th class="ps-4">Cuándo</th>
-                                    <th>Sección</th>
-                                    <th>Qué ocurrió</th>
-                                    <th class="pe-4">Quién</th>
+                                    <th class="ps-4">Fecha</th>
+                                    <th>Módulo</th>
+                                    <th>Acción</th>
+                                    <th class="pe-4">Autor</th>
                                 </tr>
                             </thead>
                             <tbody>

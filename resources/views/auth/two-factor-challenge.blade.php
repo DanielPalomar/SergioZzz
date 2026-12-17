@@ -1,18 +1,17 @@
 <x-guest-layout>
-    <div class="text-center mb-4">
-        <span class="tg-pill tg-pill-primary mb-2">Verificación rápida</span>
-        <h1 class="h4 fw-bold mb-1">Verificación en dos pasos</h1>
+    <div class="mb-4">
+        <h1 class="h4 fw-bold mb-1">Código de verificación</h1>
         <p class="text-secondary small mb-0">
             Introduce el código de 6 dígitos enviado a <strong>{{ $maskedEmail }}</strong>.
         </p>
     </div>
 
     @if (session('status') === 'two-factor-email-sent')
-        <div class="alert alert-success small py-2 px-3 mb-3 text-center" role="alert">
+        <div class="alert alert-success small py-2 px-3 mb-3" role="alert">
             Código enviado a <strong>{{ $maskedEmail }}</strong> · Caduca en 5 minutos.
         </div>
     @elseif (session('status') === 'two-factor-email-failed')
-        <div class="alert alert-warning small py-2 px-3 mb-3 text-center" role="alert">
+        <div class="alert alert-warning small py-2 px-3 mb-3" role="alert">
             No se pudo enviar el correo con el código. Pulsa «Reenviar código» o avisa al administrador para revisar el SMTP.
         </div>
     @endif
@@ -20,7 +19,7 @@
     <form method="POST" action="{{ route('two-factor.login.store') }}">
         @csrf
 
-        <div class="mb-3 text-center">
+        <div class="mb-3">
             <label for="code" class="visually-hidden">Código de 6 dígitos</label>
             <input
                 id="code"
@@ -30,20 +29,20 @@
                 maxlength="6"
                 placeholder="000000"
                 autocomplete="one-time-code"
-                class="form-control form-control-lg text-center font-monospace fw-bold fs-2 {{ $errors->has('code') ? 'is-invalid' : '' }}"
-                style="letter-spacing: 0.35em;"
+                class="form-control form-control-lg text-center font-monospace fw-bold fs-3 {{ $errors->has('code') ? 'is-invalid' : '' }}"
+                style="letter-spacing: 0.32em;"
                 required
                 autofocus
             >
-            <x-input-error :messages="$errors->get('code')" class="text-start mt-2" />
+            <x-input-error :messages="$errors->get('code')" class="mt-2" />
         </div>
 
         <button type="submit" class="btn btn-dark w-100 py-2 mb-3">
-            Confirmar y entrar
+            Confirmar acceso
         </button>
     </form>
 
-    <div class="pt-2 border-top d-grid gap-2">
+    <div class="pt-3 border-top d-grid gap-2">
         @if ($canReceiveEmailCode)
             <form method="POST" action="{{ route('two-factor.email.send') }}">
                 @csrf
@@ -56,7 +55,7 @@
         <form method="POST" action="{{ route('two-factor.cancel') }}">
             @csrf
             <button type="submit" class="btn btn-link btn-sm text-secondary text-decoration-none w-100">
-                ← Usar otra cuenta
+                Usar otra cuenta
             </button>
         </form>
     </div>

@@ -8,7 +8,7 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('brand/turnoges-icon.svg') }}">
         <link rel="apple-touch-icon" href="{{ asset('brand/turnoges-icon.svg') }}">
         <link rel="manifest" href="{{ asset('manifest.json') }}">
-        <meta name="theme-color" content="#1F2A44">
+        <meta name="theme-color" content="#FFFFFF">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Turnoges">
@@ -27,13 +27,13 @@
         <x-loading-screen />
 
         <header class="navbar navbar-turnoges py-2">
-            <div class="container" style="max-width: 820px;">
-                <a href="{{ route('home') }}" class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold">
-                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="26" height="26">
+            <div class="container" style="max-width: 900px;">
+                <a href="{{ route('home') }}" class="navbar-brand d-inline-flex align-items-center gap-2">
+                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="26" height="26" class="tg-brand-mark">
                     <span>Turnoges</span>
                 </a>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('home') }}" class="nav-link small px-2">← Inicio</a>
+                    <a href="{{ route('home') }}" class="nav-link small px-2">Inicio</a>
                     <button type="button" class="tg-theme-btn" onclick="window.toggleTurnogesTheme()" title="Cambiar tema" aria-label="Cambiar tema">
                         <span class="tg-theme-icon-sun">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -47,13 +47,13 @@
         </header>
 
         <main class="flex-grow-1 d-flex align-items-center py-4 py-md-5 px-3">
-            <div class="tg-auth-card p-4 p-md-5" style="max-width: 420px; border-top: 3px solid #1F2A44;">
+            <div class="tg-auth-card p-4 p-md-5">
                 {{ $slot }}
             </div>
         </main>
 
         <footer class="tg-footer mt-auto">
-            <div class="container py-3" style="max-width: 820px;">
+            <div class="container py-3" style="max-width: 900px;">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
                     <span>Turnoges · {{ date('Y') }}</span>
                     <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>

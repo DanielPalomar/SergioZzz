@@ -1,14 +1,14 @@
-<div class="d-inline-flex flex-wrap p-1 rounded-pill tg-subbox gap-1">
-    <a href="{{ route('system.general.index') }}" class="btn btn-sm btn-pill px-3 {{ request()->routeIs('system.general.*', 'system.smtp.*') ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}">
+<nav class="tg-segmented" aria-label="Secciones de administración">
+    <a href="{{ route('system.general.index') }}" class="tg-segmented-link {{ request()->routeIs('system.general.*', 'system.smtp.*') ? 'is-active' : '' }}">
         Ajustes y correo
     </a>
-    <a href="{{ route('backups.index') }}" class="btn btn-sm btn-pill px-3 {{ request()->routeIs('backups.*') ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}">
+    <a href="{{ route('backups.index') }}" class="tg-segmented-link {{ request()->routeIs('backups.*') ? 'is-active' : '' }}">
         Copias
     </a>
-    <a href="{{ route('audit.index') }}" class="btn btn-sm btn-pill px-3 {{ request()->routeIs('audit.*') ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}">
+    <a href="{{ route('audit.index') }}" class="tg-segmented-link {{ request()->routeIs('audit.*') ? 'is-active' : '' }}">
         Actividad
     </a>
-    <a href="{{ route('system.reset.index') }}" class="btn btn-sm btn-pill px-3 {{ request()->routeIs('system.reset.*') ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}">
+    <a href="{{ route('system.reset.index') }}" class="tg-segmented-link {{ request()->routeIs('system.reset.*') ? 'is-active' : '' }}">
         Reseteo
     </a>
-</div>
+</nav>
