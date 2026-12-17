@@ -6,9 +6,9 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_application_redirects_guests_to_login(): void
+    public function test_the_application_renders_home_and_login_pages(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')->assertOk()->assertSee('Turnoges')->assertSee('Iniciar sesión');
         $this->get(route('login'))->assertOk();
     }
 }

@@ -8,7 +8,7 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('brand/turnoges-icon.svg') }}">
         <link rel="apple-touch-icon" href="{{ asset('brand/turnoges-icon.svg') }}">
         <link rel="manifest" href="{{ asset('manifest.json') }}">
-        <meta name="theme-color" content="#1F2A44">
+        <meta name="theme-color" content="#FFFFFF">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -54,7 +54,6 @@
                                 'password-updated' => 'Contraseña actualizada.',
                                 'two-factor-email-enabled' => 'Verificación por correo activada.',
                                 'two-factor-email-disabled' => 'Verificación por correo desactivada.',
-                                'two-factor-authentication-confirmed' => 'App autenticadora vinculada.',
                                 'rgpd-accepted' => 'Preferencias de privacidad guardadas.',
                                 'user-created' => 'Cuenta creada correctamente.',
                                 'user-updated' => 'Cambios guardados.',
@@ -76,7 +75,7 @@
 
                     @if (isset($errors) && $errors->any())
                         <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
-                            <strong>Un momento, revisa estos campos:</strong>
+                            <strong>Revisa los siguientes campos:</strong>
                             <ul class="mb-0 mt-1 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -91,37 +90,44 @@
             </main>
         </div>
 
-        <footer class="py-4 mt-auto">
-            <div class="container d-flex flex-wrap justify-content-between align-items-center text-secondary small gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="20" height="20">
-                    <span>Turnoges · {{ date('Y') }}</span>
+        <footer class="tg-footer mt-auto">
+            <div class="container py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="18" height="18" class="tg-brand-mark">
+                        <span class="fw-semibold text-dark">Turnoges</span>
+                        <span>· {{ date('Y') }}</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <a href="{{ route('calendar.index') }}" class="tg-footer-link">Calendario</a>
+                        <a href="{{ route('reports.index') }}" class="tg-footer-link">Informes</a>
+                        <a href="{{ route('profile.edit') }}" class="tg-footer-link">Mi cuenta</a>
+                        <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
+                    </div>
                 </div>
-                <a href="{{ route('privacy') }}" class="link-secondary text-decoration-none">
-                    Privacidad y datos
-                </a>
             </div>
         </footer>
 
         <nav class="tg-mobile-nav d-md-none" aria-label="Navegación móvil">
             <div class="d-flex align-items-center justify-content-around gap-1">
                 <a href="{{ route('calendar.index') }}" class="tg-mobile-nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <span>Calendario</span>
                 </a>
                 <a href="{{ route('reports.index') }}" class="tg-mobile-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                     <span>Informes</span>
                 </a>
                 @role('admin')
                     <a href="{{ route('users.index') }}" class="tg-mobile-nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                        <span>Equipo</span>
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <span>Personas</span>
                     </a>
                 @endrole
                 <a href="{{ route('profile.edit') }}" class="tg-mobile-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    <span>Perfil</span>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Cuenta</span>
                 </a>
             </div>
         </nav>

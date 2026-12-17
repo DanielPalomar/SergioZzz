@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Schema::defaultStringLength(191);
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
         Model::preventLazyLoading(! $this->app->isProduction());
@@ -60,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         if (! $this->app->runningUnitTests()) {
-            AppSetting::applyMailConfig();
+            AppSetting::applySystemConfig();
         }
     }
 }

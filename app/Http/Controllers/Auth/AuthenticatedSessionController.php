@@ -90,7 +90,7 @@ class AuthenticatedSessionController extends Controller
                 'error' => $exception->getMessage(),
             ]);
 
-            return null;
+            return 'two-factor-email-failed';
         }
     }
 }

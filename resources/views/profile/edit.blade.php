@@ -1,77 +1,48 @@
 @php
-    $initials = collect(explode(' ', trim($user->name)))
-        ->filter()
-        ->take(2)
-        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
-        ->implode('') ?: 'U';
+    $cleanName = trim(str_ireplace('Turnoges', '', $user->name)) ?: trim($user->name);
+    $firstName = explode(' ', $cleanName)[0] ?: $user->name;
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <span class="tg-avatar tg-avatar-lg">{{ $initials }}</span>
-                <div>
-                    <h1 class="h4 fw-bold mb-0">{{ $user->name }}</h1>
-                    <p class="small text-secondary mb-0">{{ $user->email }} · {{ $user->isAdmin() ? 'Administrador' : 'Usuario' }}</p>
-                </div>
+            <div>
+                <h1 class="h4 fw-bold mb-1">Hola, {{ $firstName }}</h1>
+                <p class="small text-secondary mb-0">Desde aquí puedes actualizar tus datos, proteger tu cuenta o descargar tu información.</p>
             </div>
-            @if ($user->requiresTwoFactorChallenge())
-                <span class="tg-pill tg-pill-success">Cuenta protegida con 2FA</span>
-            @else
-                <span class="tg-pill">Acceso con contraseña</span>
-            @endif
+            <div class="d-flex align-items-center gap-2">
+                @if ($user->requiresTwoFactorChallenge())
+                    <span class="tg-pill tg-pill-success">Verificación en 2 pasos activa</span>
+                @endif
+                <a href="{{ route('calendar.index') }}" class="btn btn-soft btn-sm px-3">Ir a mi calendario</a>
+            </div>
         </div>
     </x-slot>
 
     <div class="container">
         <div class="row g-4">
-            {{-- Seguridad y doble verificación --}}
+            {{-- Seguridad y doble verificación por correo --}}
             <div class="col-12 col-lg-6">
                 <section class="card h-100">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <h2 class="h5 fw-bold mb-0">Verificación en dos pasos</h2>
-                            <span class="tg-pill {{ $user->two_factor_email_enabled ? 'tg-pill-success' : '' }}">
-                                {{ $user->two_factor_email_enabled ? 'Activa por correo' : 'Desactivada' }}
-                            </span>
+                    <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h2 class="h5 fw-bold mb-0">Verificación en dos pasos</h2>
+                                <span class="tg-pill {{ $user->two_factor_email_enabled ? 'tg-pill-success' : '' }}">
+                                    {{ $user->two_factor_email_enabled ? 'Activa por correo' : 'Desactivada' }}
+                                </span>
+                            </div>
+                            <p class="small text-secondary mb-0">
+                                Cuando inicies sesión, te enviaremos un código de 6 dígitos a <strong>{{ $user->email }}</strong> para confirmar tu acceso.
+                            </p>
                         </div>
-                        <p class="small text-secondary mb-3">
-                            Cuando entres desde un navegador, te mandaremos un código de 6 números a <strong>{{ $user->email }}</strong> para asegurarnos de que eres tú.
-                        </p>
+
                         <form method="POST" action="{{ route('profile.two-factor-email.toggle') }}">
                             @csrf
                             <button type="submit" class="btn {{ $user->two_factor_email_enabled ? 'btn-outline-danger' : 'btn-dark' }} btn-sm px-3">
                                 {{ $user->two_factor_email_enabled ? 'Desactivar verificación por correo' : 'Activar verificación por correo' }}
                             </button>
                         </form>
-
-                        <hr class="my-4 opacity-25">
-
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div>
-                                <h3 class="h6 fw-bold mb-0">App autenticadora</h3>
-                                <p class="small text-secondary mb-0">Opcional si prefieres usar Google o Microsoft Authenticator.</p>
-                            </div>
-                            @if ($user->hasTotpTwoFactor())
-                                <span class="tg-pill tg-pill-success">Vinculada</span>
-                            @endif
-                        </div>
-
-                        <div class="mt-3">
-                            @if (! $user->hasTotpTwoFactor())
-                                <form method="POST" action="{{ route('profile.two-factor-start') }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-soft btn-sm px-3">Vincular con código QR</button>
-                                </form>
-                            @else
-                                <form method="POST" action="{{ route('two-factor.disable') }}" data-confirm="¿Seguro que quieres desvincular tu app autenticadora?" data-confirm-title="Desvincular app">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Desvincular app</button>
-                                </form>
-                            @endif
-                        </div>
                     </div>
                 </section>
             </div>
@@ -90,7 +61,7 @@
                                 @endif
                             </div>
                             <p class="small text-secondary mb-3">
-                                Tu calendario es solo tuyo. Cuando quieras puedes descargar una copia limpia con tu perfil, tus turnos y tu historial de accesos.
+                                Tu calendario es privado. Puedes descargar una copia en JSON con tus turnos y tu historial de accesos.
                             </p>
                             @if ($user->rgpd_accepted_at)
                                 <p class="small text-secondary mb-0">
@@ -105,6 +76,9 @@
                             </a>
                             <a href="{{ route('privacy') }}" class="btn btn-soft btn-sm px-3">
                                 Leer política
+                            </a>
+                            <a href="{{ route('manuals.user') }}" data-no-loading class="btn btn-soft btn-sm px-3">
+                                Manual de usuario (PDF)
                             </a>
                             @if (! $user->rgpd_accepted_at)
                                 <form method="POST" action="{{ route('profile.rgpd.accept') }}">

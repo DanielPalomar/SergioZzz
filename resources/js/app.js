@@ -8,10 +8,17 @@ import Alert from 'bootstrap/js/dist/alert';
 import Collapse from 'bootstrap/js/dist/collapse';
 import Dropdown from 'bootstrap/js/dist/dropdown';
 import Modal from 'bootstrap/js/dist/modal';
+import Tooltip from 'bootstrap/js/dist/tooltip';
 import Alpine from 'alpinejs';
 
-window.bootstrap = { Alert, Collapse, Dropdown, Modal };
+window.bootstrap = { Alert, Collapse, Dropdown, Modal, Tooltip };
 window.Alpine = Alpine;
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+        new Tooltip(el, { trigger: 'hover focus click' });
+    });
+});
 
 // Cambio de tema Claro / Oscuro persistido en localStorage
 window.toggleTurnogesTheme = function () {
@@ -23,7 +30,7 @@ window.toggleTurnogesTheme = function () {
     } catch (_) {}
 };
 
-// Confirmación modal reutilizada de TicketW
+// Confirmación modal
 window.showAppConfirm = function (message, options = {}) {
     return new Promise((resolve) => {
         const modalEl = document.getElementById('globalConfirmModal');
@@ -92,7 +99,7 @@ document.addEventListener('submit', (event) => {
 
 Alpine.start();
 
-// Pantalla de carga y protección contra doble envío (reutilizado de TicketW)
+// Pantalla de carga y protección contra doble envío
 document.addEventListener('DOMContentLoaded', () => {
     const loadingScreen = document.querySelector('[data-loading-screen]');
     if (!loadingScreen) return;

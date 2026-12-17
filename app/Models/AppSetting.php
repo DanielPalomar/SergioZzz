@@ -95,6 +95,36 @@ class AppSetting extends Model
     }
 
     /**
+     * Aplica en tiempo de ejecución los ajustes generales, backups, RGPD y SMTP guardados por el administrador.
+     */
+    public static function applySystemConfig(): void
+    {
+        $settings = static::allCached();
+
+        if (! empty($settings['app_name'])) {
+            Config::set('app.name', $settings['app_name']);
+        }
+
+        if (! empty($settings['app_url'])) {
+            Config::set('app.url', $settings['app_url']);
+        }
+
+        if (! empty($settings['rgpd_retention_years']) && is_numeric($settings['rgpd_retention_years'])) {
+            Config::set('retention.retention_years', (int) $settings['rgpd_retention_years']);
+        }
+
+        if (array_key_exists('backup_archive_password', $settings)) {
+            Config::set('backup.backup.password', $settings['backup_archive_password'] ?: null);
+            Config::set(
+                'backup.backup.encryption',
+                filled($settings['backup_archive_password']) ? 'default' : false
+            );
+        }
+
+        static::applyMailConfig();
+    }
+
+    /**
      * Inyecta la configuración SMTP guardada por el administrador en config('mail.*').
      */
     public static function applyMailConfig(): void

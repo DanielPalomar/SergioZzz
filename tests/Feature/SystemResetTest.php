@@ -133,9 +133,8 @@ class SystemResetTest extends TestCase
         $this->assertSame(1, User::count());
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
 
-        // 4. Reseteo de fábrica elimina también installed.lock si existe
-        $lockPath = storage_path('app/installed.lock');
-        File::put($lockPath, 'installed');
+        // 4. Reseteo de fábrica limpia también ajustes personalizados y registros
+        \App\Models\AppSetting::setValue('app_name', 'Turnoges Personalizado');
 
         $this->actingAs($admin)->post(route('system.reset.execute'), [
             'scope' => 'factory',
@@ -143,7 +142,7 @@ class SystemResetTest extends TestCase
             'confirmation' => 'RESETEAR',
         ])->assertRedirect(route('system.reset.index'));
 
-        $this->assertFileDoesNotExist($lockPath);
+        $this->assertSame(0, \App\Models\AppSetting::count());
         $this->assertSame(1, User::count());
     }
 }

@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
-use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
@@ -57,34 +56,6 @@ class ProfileController extends Controller
             'status',
             $enable ? 'two-factor-email-enabled' : 'two-factor-email-disabled'
         );
-    }
-
-    public function twoFactorStart(Request $request, EnableTwoFactorAuthentication $enable): RedirectResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        if ($user->two_factor_secret === null || $request->boolean('force')) {
-            $enable($user, $request->boolean('force'));
-        }
-
-        return Redirect::route('profile.two-factor-setup');
-    }
-
-    public function twoFactorSetup(Request $request): View|RedirectResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        if ($user->two_factor_secret === null || $user->two_factor_confirmed_at !== null) {
-            $request->session()->reflash();
-
-            return Redirect::route('profile.edit');
-        }
-
-        return view('profile.two-factor-setup', [
-            'user' => $user,
-        ]);
     }
 
     public function acceptRgpd(Request $request): RedirectResponse

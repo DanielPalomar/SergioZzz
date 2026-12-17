@@ -1,7 +1,10 @@
 @php
-    $firstName = explode(' ', trim(Auth::user()->name))[0] ?: Auth::user()->name;
+    $cleanUserName = trim(str_ireplace('Turnoges', '', Auth::user()->name)) ?: trim(Auth::user()->name);
+    $firstName = explode(' ', $cleanUserName)[0] ?: Auth::user()->name;
     $hourNow = now()->hour;
     $greeting = $hourNow < 13 ? 'Buenos días' : ($hourNow < 20 ? 'Buenas tardes' : 'Buenas noches');
+
+    $fmtHours = static fn (float|int|string $h): string => rtrim(rtrim(number_format((float) $h, 1, ',', '.'), '0'), ',');
 
     $calendarDaysJson = $days->map(function (array $day): array {
         /** @var \App\Models\Shift|null $shift */
@@ -37,13 +40,10 @@
 
 <x-app-layout>
     <div class="container">
-        {{-- Saludo humano + estado de hoy --}}
-        <section class="md-greeting-bar">
+        {{-- Cabecera compacta + estado de hoy --}}
+        <section class="md-header-bar">
             <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
-                <div>
-                    <h1 class="h4 fw-bold mb-0" style="letter-spacing: -0.025em;">{{ $greeting }}, {{ $firstName }}</h1>
-                    <p class="small text-secondary mb-0">Tu cuadrante personal, a todo color.</p>
-                </div>
+                <h1 class="h4 fw-bold mb-0">Calendario</h1>
 
                 <div class="md-today-chip">
                     @if ($todayShift)
@@ -53,121 +53,136 @@
                         <span>
                             Hoy: <strong>{{ $todayShift->shift_type->label() }}</strong>
                             @if ($todayShift->hours > 0)
-                                <span class="text-secondary">({{ rtrim(rtrim((string) $todayShift->hours, '0'), '.') }}h)</span>
+                                <span class="text-secondary">({{ $fmtHours($todayShift->hours) }}h)</span>
                             @endif
                         </span>
                     @else
                         <span class="md-today-dot" style="background: #2E9E5B; color: #FFFFFF;">✓</span>
                         <span>
-                            Hoy descansas
+                            Hoy libre
                             @if ($nextShift)
-                                <span class="text-secondary">· Próximo: <strong>{{ $nextShift->shift_type->label() }}</strong> el {{ $nextShift->date->format('d/m') }}</span>
+                                <span class="text-secondary">· Próximo: <strong>{{ $nextShift->shift_type->label() }}</strong> ({{ $nextShift->date->format('d/m') }})</span>
                             @endif
                         </span>
                     @endif
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('reports.index', ['tab' => 'mensual', 'month' => $month->format('Y-m')]) }}" class="btn btn-sm btn-dark px-3">
-                    Informe del mes
-                </a>
-            </div>
+            <a href="{{ route('reports.index', ['tab' => 'mensual', 'month' => $month->format('Y-m')]) }}" class="btn btn-sm btn-soft px-3">
+                Ver informes
+            </a>
         </section>
 
-        {{-- Calendario lleno de color + Dock lateral estilo MyDuty --}}
+        {{-- Tablero mensual continuo + panel lateral --}}
         <div class="row g-4 align-items-start mb-4">
             <div class="col-12 col-lg-8">
                 <section class="md-calendar-card">
-                    {{-- Cabecera del mes --}}
+                    {{-- Barra de mes --}}
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                         <div class="d-flex align-items-center gap-2">
-                            <a class="btn btn-sm btn-soft px-2" href="{{ route('calendar.index', ['month' => $previousMonth]) }}" aria-label="Mes anterior">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                            <a class="md-month-nav-btn" href="{{ route('calendar.index', ['month' => $previousMonth]) }}" aria-label="Mes anterior">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                             </a>
-                            <h2 class="h4 fw-bold mb-0 text-capitalize px-1" style="letter-spacing: -0.025em;">
-                                {{ $month->translatedFormat('F Y') }}
+                            <h2 class="h5 fw-bold mb-0 px-1" style="letter-spacing: -0.02em;">
+                                {{ ucfirst($month->translatedFormat('F Y')) }}
                             </h2>
-                            <a class="btn btn-sm btn-soft px-2" href="{{ route('calendar.index', ['month' => $nextMonth]) }}" aria-label="Mes siguiente">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            <a class="md-month-nav-btn" href="{{ route('calendar.index', ['month' => $nextMonth]) }}" aria-label="Mes siguiente">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                             </a>
                             @if ($month->format('Y-m') !== $currentMonthString)
                                 <a href="{{ route('calendar.index', ['month' => $currentMonthString]) }}" class="tg-pill tg-pill-primary text-decoration-none">Hoy</a>
                             @endif
                         </div>
 
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span class="tg-pill" title="Total de horas computadas este mes">
-                                <strong id="statTotalHours">{{ rtrim(rtrim(number_format($totalHours, 1, ',', '.'), '0'), ',') }}</strong> h este mes
+                        <form method="GET" action="{{ route('calendar.index') }}" class="d-inline-flex">
+                            <label for="month" class="visually-hidden">Cambiar mes</label>
+                            <input id="month" name="month" type="month" value="{{ $month->format('Y-m') }}" class="form-control form-control-sm" onchange="this.form.submit()">
+                        </form>
+                    </div>
+
+                    {{-- Resumen en píldoras limpias --}}
+                    <div class="md-inline-stats">
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #F5A623;"></span>
+                            Horas: <strong><span id="statTotalHours">{{ $fmtHours($totalHours) }}</span> h</strong>
+                        </span>
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #2F80ED;"></span>
+                            Días con turno: <strong id="statWorkingDays">{{ $workingDaysCount }}</strong>
+                        </span>
+                        <span class="md-stat-pill">
+                            <span class="tg-shift-swatch" style="background: #F06292;"></span>
+                            Vacaciones {{ $month->year }}: <strong><span id="statVacacionesYear">{{ $vacacionesYearCount }}</span> d</strong>
+                        </span>
+                        @if ($pendingSwaps->count() > 0)
+                            <span class="md-stat-pill">
+                                <span class="tg-shift-swatch" style="background: #2E9E5B;"></span>
+                                Cambios pendientes: <strong>{{ $pendingSwaps->count() }}</strong>
                             </span>
-                            <form method="GET" action="{{ route('calendar.index') }}" class="d-inline-flex">
-                                <label for="month" class="visually-hidden">Cambiar mes</label>
-                                <input id="month" name="month" type="month" value="{{ $month->format('Y-m') }}" class="form-control form-control-sm" onchange="this.form.submit()">
-                            </form>
+                        @endif
+                    </div>
+
+                    {{-- Tablero continuo con líneas de 1px --}}
+                    <div class="md-board-wrap">
+                        <div class="md-weekdays">
+                            @foreach (['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as $idx => $weekday)
+                                <div class="md-weekday {{ $idx === 5 ? 'is-sat' : ($idx === 6 ? 'is-sun' : '') }}">{{ $weekday }}</div>
+                            @endforeach
+                        </div>
+
+                        <div class="md-grid" id="mdCalendarGrid">
+                            @foreach ($days as $day)
+                                @php
+                                    /** @var \App\Models\Shift|null $shift */
+                                    $shift = $day['shift'];
+                                    $tileStyle = $shift
+                                        ? "--day-bg: {$shift->shift_type->color()}; --day-fg: {$shift->shift_type->textColor()};"
+                                        : '';
+                                @endphp
+                                <button
+                                    type="button"
+                                    class="md-day {{ $shift ? 'has-shift' : '' }} {{ $day['inMonth'] ? '' : 'is-other-month' }} {{ $day['date']->isToday() ? 'is-today' : '' }} {{ $day['isSaturday'] ? 'is-sat' : '' }} {{ $day['isSunday'] ? 'is-sun' : '' }}"
+                                    style="{{ $tileStyle }}"
+                                    data-date="{{ $day['dateString'] }}"
+                                    data-shift-type="{{ $shift?->shift_type?->value ?? '' }}"
+                                    onclick="window.mdSelectDay('{{ $day['dateString'] }}')"
+                                >
+                                    <div class="md-day-top">
+                                        <span class="md-day-num">{{ $day['date']->day }}</span>
+                                        <span class="md-day-flags d-none d-md-inline-flex" data-slot-top-badge>
+                                            @if ($shift?->is_swap)
+                                                <span title="Cambio de turno">⇄</span>
+                                            @endif
+                                            @if ($shift?->notes)
+                                                <span title="Tiene nota">•</span>
+                                            @endif
+                                        </span>
+                                    </div>
+
+                                    <div class="w-100 mt-auto" data-slot-body>
+                                        @if ($shift)
+                                            <div class="md-shift-sticker">
+                                                <span class="md-sticker-title">
+                                                    <span class="d-md-none">{{ $shift->shift_type->shortCode() }}</span>
+                                                    <span class="d-none d-md-inline">{{ $shift->shift_type->label() }}</span>
+                                                </span>
+                                                @if ($shift->hours > 0)
+                                                    <span class="md-sticker-hrs d-none d-md-inline">{{ $fmtHours($shift->hours) }}h</span>
+                                                @endif
+                                            </div>
+                                            @if ($shift->is_swap && $shift->swap_partner_name)
+                                                <div class="md-day-swap-note d-none d-md-block">
+                                                    ⇄ {{ explode(' ', trim($shift->swap_partner_name))[0] }}
+                                                </div>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </button>
+                            @endforeach
                         </div>
                     </div>
 
-                    {{-- Días de la semana --}}
-                    <div class="md-weekdays">
-                        @foreach (['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as $idx => $weekday)
-                            <div class="md-weekday {{ $idx === 5 ? 'is-sat' : ($idx === 6 ? 'is-sun' : '') }}">{{ $weekday }}</div>
-                        @endforeach
-                    </div>
-
-                    {{-- Cuadrícula de días LLENOS DE COLOR --}}
-                    <div class="md-grid" id="mdCalendarGrid">
-                        @foreach ($days as $day)
-                            @php
-                                /** @var \App\Models\Shift|null $shift */
-                                $shift = $day['shift'];
-                                $tileStyle = $shift
-                                    ? "--day-bg: {$shift->shift_type->color()}; --day-fg: {$shift->shift_type->textColor()};"
-                                    : '';
-                            @endphp
-                            <button
-                                type="button"
-                                class="md-day {{ $shift ? 'has-shift' : '' }} {{ $day['inMonth'] ? '' : 'is-other-month' }} {{ $day['date']->isToday() ? 'is-today' : '' }} {{ $day['isSaturday'] ? 'is-sat' : '' }} {{ $day['isSunday'] ? 'is-sun' : '' }}"
-                                style="{{ $tileStyle }}"
-                                data-date="{{ $day['dateString'] }}"
-                                data-shift-type="{{ $shift?->shift_type?->value ?? '' }}"
-                                onclick="window.mdSelectDay('{{ $day['dateString'] }}')"
-                            >
-                                <div class="md-day-top">
-                                    <span class="md-day-num">{{ $day['date']->day }}</span>
-                                    <span data-slot-top-badge>
-                                        @if ($shift && $shift->hours > 0)
-                                            <span class="md-day-hours d-none d-md-inline">{{ rtrim(rtrim((string) $shift->hours, '0'), '.') }}h</span>
-                                        @elseif ($day['date']->isToday())
-                                            <span class="md-today-pill d-none d-md-inline">Hoy</span>
-                                        @endif
-                                    </span>
-                                </div>
-
-                                <div class="w-100 mt-auto" data-slot-body>
-                                    @if ($shift)
-                                        <div class="md-day-label text-truncate">
-                                            <span class="d-md-none">{{ $shift->shift_type->shortCode() }}</span>
-                                            <span class="d-none d-md-inline">{{ $shift->shift_type->label() }}</span>
-                                        </div>
-                                        @if ($shift->is_swap || $shift->notes)
-                                            <div class="md-day-meta d-none d-md-flex text-truncate">
-                                                @if ($shift->is_swap)
-                                                    <span class="text-truncate">⇄ {{ $shift->swap_partner_name ? explode(' ', trim($shift->swap_partner_name))[0] : 'Cambio' }}</span>
-                                                @endif
-                                                @if ($shift->notes)
-                                                    <span title="Tiene nota">· nota</span>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    @else
-                                        <span class="md-day-empty-plus d-none d-md-inline">+ Añadir</span>
-                                    @endif
-                                </div>
-                            </button>
-                        @endforeach
-                    </div>
-
-                    {{-- Resumen mensual con chips de colores --}}
+                    {{-- Desglose por tipo de turno en el mes --}}
                     <div class="md-summary-strip" id="mdSummaryStrip">
                         @foreach ($shiftTypes as $type)
                             <span
@@ -186,57 +201,72 @@
                 </section>
             </div>
 
-            {{-- Columna derecha: Dock interactivo estilo MyDuty --}}
+            {{-- Columna derecha: Panel de sellos de turno --}}
             <div class="col-12 col-lg-4">
                 <aside class="md-dock-card p-3 p-md-4">
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                        <div>
-                            <div class="small text-secondary">Día seleccionado</div>
-                            <div class="fw-bold text-capitalize" id="dockSelectedDateLabel">—</div>
+                    <div class="md-dock-date-box mb-3">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <span class="small text-secondary fw-medium">Día seleccionado</span>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="md-day-step-btn" onclick="window.mdAdvanceDay(-1)" title="Día anterior" aria-label="Día anterior">‹</button>
+                                <button type="button" class="md-day-step-btn" onclick="window.mdAdvanceDay(1)" title="Día siguiente" aria-label="Día siguiente">›</button>
+                            </div>
                         </div>
-                        <span id="dockSelectedShiftPill" class="tg-pill">Sin turno</span>
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="fw-bold small" id="dockSelectedDateLabel">—</div>
+                            <span id="dockSelectedShiftPill" class="tg-pill">Libre</span>
+                        </div>
                     </div>
 
                     <div class="md-dock-tabs mb-3" role="tablist">
-                        <button type="button" class="md-dock-tab is-active" data-dock-tab="keypad">Rápido</button>
-                        <button type="button" class="md-dock-tab" data-dock-tab="detail">Detalle y cambio</button>
+                        <button type="button" class="md-dock-tab is-active" data-dock-tab="keypad">Asignación rápida</button>
+                        <button type="button" class="md-dock-tab" data-dock-tab="detail">Cambio / Nota</button>
                     </div>
 
-                    {{-- TAB 1: TECLADO RÁPIDO CON AUTO-AVANCE --}}
+                    {{-- TAB 1: ASIGNACIÓN RÁPIDA --}}
                     <div id="dockPaneKeypad">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-secondary">Pulsa un color para pintar el día:</span>
+                            <span class="small text-secondary">Selecciona un turno:</span>
                             <div class="form-check form-switch mb-0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="autoAdvanceSwitch" checked>
-                                <label class="form-check-label small fw-medium" for="autoAdvanceSwitch">Auto-avanzar</label>
+                                <label class="form-check-label small fw-medium" for="autoAdvanceSwitch">Avance auto</label>
                             </div>
                         </div>
 
-                        <div class="row g-2 mb-3">
+                        <div class="md-stamp-grid mb-3">
                             @foreach ($shiftTypes as $type)
-                                <div class="col-6">
-                                    <button
-                                        type="button"
-                                        class="md-keypad-btn"
-                                        data-type="{{ $type->value }}"
-                                        style="background-color: {{ $type->color() }}; color: {{ $type->textColor() }};"
-                                        onclick="window.mdQuickAssign('{{ $type->value }}')"
-                                    >
-                                        <span class="text-truncate">{{ $type->label() }}</span>
-                                        <span class="md-keypad-hours {{ $type->textColor() === '#1F2A44' ? 'is-dark' : '' }}">
-                                            {{ $type->defaultHours() > 0 ? $type->defaultHours().'h' : $type->shortCode() }}
+                                <button
+                                    type="button"
+                                    class="md-stamp-btn"
+                                    data-type="{{ $type->value }}"
+                                    style="--stamp-color: {{ $type->color() }};"
+                                    onclick="window.mdQuickAssign('{{ $type->value }}')"
+                                >
+                                    <span class="md-stamp-badge" style="background-color: {{ $type->color() }}; color: {{ $type->textColor() }};">
+                                        {{ $type->shortCode() }}
+                                    </span>
+                                    <span class="md-stamp-info">
+                                        <span class="md-stamp-name">{{ $type->label() }}</span>
+                                        <span class="md-stamp-hrs">
+                                            @if ($type->defaultHours() > 0)
+                                                {{ $fmtHours($type->defaultHours()) }} horas
+                                            @elseif ($type === \App\Enums\ShiftType::LIBRE_CAMBIO)
+                                                Cambio
+                                            @else
+                                                Día libre
+                                            @endif
                                         </span>
-                                    </button>
-                                </div>
+                                    </span>
+                                </button>
                             @endforeach
                         </div>
 
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-soft flex-fill" onclick="window.mdQuickClear()">
-                                Quitar turno
+                                Limpiar día
                             </button>
                             <button type="button" class="btn btn-sm btn-soft flex-fill" onclick="window.mdAdvanceDay(1)">
-                                Saltar día →
+                                Siguiente →
                             </button>
                         </div>
 
@@ -263,7 +293,7 @@
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" role="switch" id="detail_is_swap" name="is_swap" value="1">
                                 <label class="form-check-label small fw-medium" for="detail_is_swap">
-                                    Es un cambio de turno
+                                    Es un cambio con compañero/a
                                 </label>
                             </div>
 
@@ -283,7 +313,7 @@
                                     </div>
                                 </div>
                                 <div>
-                                    <label for="detail_swap_dir" class="form-label small fw-semibold">Si queda sin fecha</label>
+                                    <label for="detail_swap_dir" class="form-label small fw-semibold">Si aún no tiene fecha</label>
                                     <select class="form-select form-select-sm" id="detail_swap_dir" name="swap_direction">
                                         <option value="owed_to_me">Me deben este turno</option>
                                         <option value="i_owe">Debo devolver este turno</option>
@@ -294,7 +324,7 @@
 
                             <div class="mb-3">
                                 <label for="detail_notes" class="form-label small fw-semibold">Nota personal</label>
-                                <textarea id="detail_notes" name="notes" rows="2" class="form-control form-control-sm" placeholder="Recordatorio para este día..."></textarea>
+                                <textarea id="detail_notes" name="notes" rows="2" class="form-control form-control-sm" placeholder="Añade un recordatorio..."></textarea>
                             </div>
 
                             <div class="d-flex justify-content-between gap-2">
@@ -302,7 +332,7 @@
                                     Quitar
                                 </button>
                                 <button type="submit" class="btn btn-sm btn-dark ms-auto px-4">
-                                    Guardar día
+                                    Guardar
                                 </button>
                             </div>
                         </form>
@@ -317,7 +347,7 @@
                 <div class="card-header py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
                         <h2 class="h6 fw-bold mb-0">Cambios pendientes de devolver</h2>
-                        <p class="small text-secondary mb-0">Lleva la cuenta clara de quién te debe un turno o a quién se lo debes.</p>
+                        <p class="small text-secondary mb-0">Control rápido de turnos que te deben o que tienes pendientes de devolver.</p>
                     </div>
                     <span class="tg-pill tg-pill-warning">{{ $pendingSwaps->count() }} pendiente(s)</span>
                 </div>
@@ -442,20 +472,24 @@
                     btn.style.setProperty('--day-bg', s.color);
                     btn.style.setProperty('--day-fg', s.textColor);
 
-                    if (s.hours > 0) {
-                        const hoursSpan = document.createElement('span');
-                        hoursSpan.className = 'md-day-hours d-none d-md-inline';
-                        hoursSpan.textContent = `${formatHours(s.hours)}h`;
-                        topBadge.appendChild(hoursSpan);
-                    } else if (day.isToday) {
-                        const todaySpan = document.createElement('span');
-                        todaySpan.className = 'md-today-pill d-none d-md-inline';
-                        todaySpan.textContent = 'Hoy';
-                        topBadge.appendChild(todaySpan);
+                    if (s.is_swap) {
+                        const swapFlag = document.createElement('span');
+                        swapFlag.title = 'Cambio de turno';
+                        swapFlag.textContent = '⇄';
+                        topBadge.appendChild(swapFlag);
+                    }
+                    if (s.notes) {
+                        const noteFlag = document.createElement('span');
+                        noteFlag.title = 'Tiene nota';
+                        noteFlag.textContent = '•';
+                        topBadge.appendChild(noteFlag);
                     }
 
-                    const labelDiv = document.createElement('div');
-                    labelDiv.className = 'md-day-label text-truncate';
+                    const sticker = document.createElement('div');
+                    sticker.className = 'md-shift-sticker';
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'md-sticker-title';
 
                     const shortSpan = document.createElement('span');
                     shortSpan.className = 'd-md-none';
@@ -465,48 +499,31 @@
                     fullSpan.className = 'd-none d-md-inline';
                     fullSpan.textContent = s.label;
 
-                    labelDiv.appendChild(shortSpan);
-                    labelDiv.appendChild(fullSpan);
-                    bodySlot.appendChild(labelDiv);
+                    titleSpan.appendChild(shortSpan);
+                    titleSpan.appendChild(fullSpan);
+                    sticker.appendChild(titleSpan);
 
-                    if (s.is_swap || s.notes) {
-                        const metaDiv = document.createElement('div');
-                        metaDiv.className = 'md-day-meta d-none d-md-flex text-truncate';
+                    if (s.hours > 0) {
+                        const hrsSpan = document.createElement('span');
+                        hrsSpan.className = 'md-sticker-hrs d-none d-md-inline';
+                        hrsSpan.textContent = `${formatHours(s.hours)}h`;
+                        sticker.appendChild(hrsSpan);
+                    }
 
-                        if (s.is_swap) {
-                            const swapSpan = document.createElement('span');
-                            swapSpan.className = 'text-truncate';
-                            const firstPartner = s.swap_partner_name ? s.swap_partner_name.trim().split(' ')[0] : 'Cambio';
-                            swapSpan.textContent = `⇄ ${firstPartner}`;
-                            metaDiv.appendChild(swapSpan);
-                        }
+                    bodySlot.appendChild(sticker);
 
-                        if (s.notes) {
-                            const noteSpan = document.createElement('span');
-                            noteSpan.title = 'Tiene nota';
-                            noteSpan.textContent = '· nota';
-                            metaDiv.appendChild(noteSpan);
-                        }
-
-                        bodySlot.appendChild(metaDiv);
+                    if (s.is_swap && s.swap_partner_name) {
+                        const partnerDiv = document.createElement('div');
+                        partnerDiv.className = 'md-day-swap-note d-none d-md-block';
+                        const firstPartner = s.swap_partner_name.trim().split(' ')[0] || 'Cambio';
+                        partnerDiv.textContent = `⇄ ${firstPartner}`;
+                        bodySlot.appendChild(partnerDiv);
                     }
                 } else {
                     btn.classList.remove('has-shift');
                     btn.dataset.shiftType = '';
                     btn.style.removeProperty('--day-bg');
                     btn.style.removeProperty('--day-fg');
-
-                    if (day.isToday) {
-                        const todaySpan = document.createElement('span');
-                        todaySpan.className = 'md-today-pill d-none d-md-inline';
-                        todaySpan.textContent = 'Hoy';
-                        topBadge.appendChild(todaySpan);
-                    }
-
-                    const emptySpan = document.createElement('span');
-                    emptySpan.className = 'md-day-empty-plus d-none d-md-inline';
-                    emptySpan.textContent = '+ Añadir';
-                    bodySlot.appendChild(emptySpan);
                 }
 
                 btn.classList.remove('is-pulse');
@@ -518,6 +535,16 @@
                 if (!stats) return;
                 const hoursEl = document.getElementById('statTotalHours');
                 if (hoursEl) hoursEl.textContent = formatHours(stats.totalHours);
+
+                const workEl = document.getElementById('statWorkingDays');
+                if (workEl && stats.workingDaysCount !== undefined) {
+                    workEl.textContent = String(stats.workingDaysCount);
+                }
+
+                const vacEl = document.getElementById('statVacacionesYear');
+                if (vacEl && stats.vacacionesYearCount !== undefined) {
+                    vacEl.textContent = String(stats.vacacionesYearCount);
+                }
 
                 Object.entries(stats.countsByType || {}).forEach(([typeKey, count]) => {
                     const chip = document.querySelector(`[data-summary-type="${typeKey}"]`);
@@ -535,16 +562,22 @@
                 document.querySelectorAll('.md-day.is-selected').forEach((el) => el.classList.remove('is-selected'));
                 document.querySelector(`.md-day[data-date="${selectedDate}"]`)?.classList.add('is-selected');
 
+                document.querySelectorAll('.md-stamp-btn').forEach((btn) => {
+                    btn.classList.toggle('is-current', Boolean(day.shift && btn.dataset.type === day.shift.shift_type));
+                });
+
                 document.getElementById('dockSelectedDateLabel').textContent = day.dateLabel;
                 const pill = document.getElementById('dockSelectedShiftPill');
                 if (day.shift) {
                     pill.textContent = day.shift.label + (day.shift.hours > 0 ? ` · ${formatHours(day.shift.hours)}h` : '');
                     pill.style.backgroundColor = day.shift.color;
                     pill.style.color = day.shift.textColor;
+                    pill.style.borderColor = 'transparent';
                 } else {
-                    pill.textContent = 'Sin turno';
+                    pill.textContent = 'Libre';
                     pill.style.backgroundColor = '';
                     pill.style.color = '';
+                    pill.style.borderColor = '';
                 }
 
                 document.getElementById('detail_date').value = day.date;
@@ -613,7 +646,7 @@
                     day.shift = data.shift;
                     renderDayCell(current);
                     updateStatsUi(data.stats);
-                    showQuickFeedback(`Guardado: ${data.shift.label}`);
+                    showQuickFeedback(`Asignado: ${data.shift.label}`);
 
                     if (document.getElementById('autoAdvanceSwitch')?.checked) {
                         window.mdAdvanceDay(1);
@@ -650,7 +683,7 @@
                     day.shift = null;
                     renderDayCell(current);
                     updateStatsUi(data.stats);
-                    showQuickFeedback('Turno quitado');
+                    showQuickFeedback('Día limpiado');
 
                     if (document.getElementById('autoAdvanceSwitch')?.checked) {
                         window.mdAdvanceDay(1);

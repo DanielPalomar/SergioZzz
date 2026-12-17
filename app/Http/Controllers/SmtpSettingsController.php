@@ -19,18 +19,7 @@ class SmtpSettingsController extends Controller
     {
         $this->authorizeSettings($request);
 
-        return view('system.smtp', [
-            'settings' => [
-                'mail_mailer' => AppSetting::getValue('mail_mailer', config('mail.default', 'log')),
-                'mail_host' => AppSetting::getValue('mail_host', config('mail.mailers.smtp.host', '')),
-                'mail_port' => AppSetting::getValue('mail_port', (string) config('mail.mailers.smtp.port', '587')),
-                'mail_username' => AppSetting::getValue('mail_username', config('mail.mailers.smtp.username', '')),
-                'mail_encryption' => AppSetting::getValue('mail_encryption', 'tls'),
-                'mail_from_address' => AppSetting::getValue('mail_from_address', config('mail.from.address', '')),
-                'mail_from_name' => AppSetting::getValue('mail_from_name', config('mail.from.name', config('app.name', 'Turnoges'))),
-                'has_password' => filled(AppSetting::getValue('mail_password')),
-            ],
-        ]);
+        return view('system.general', SystemSettingsController::viewData());
     }
 
     public function update(Request $request): RedirectResponse

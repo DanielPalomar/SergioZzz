@@ -197,31 +197,18 @@ class SecurityHardeningTest extends TestCase
         }
     }
 
-    public function test_installer_test_db_rejects_malicious_host_format(): void
+    public function test_system_settings_blocks_newline_injection_in_general_fields(): void
     {
-        $service = app(InstallationService::class);
-        $hadLock = file_exists($service->lockPath());
-        $originalLock = $hadLock ? file_get_contents($service->lockPath()) : null;
+        $admin = $this->makeUser(UserRole::ADMIN);
 
-        try {
-            Config::set('app.installer_test_mode', true);
-            $service->markUninstalled();
-
-            $this->postJson(route('install.test-db'), [
-                'db_connection' => 'mysql',
-                'db_host' => "127.0.0.1\nAPP_DEBUG=true",
-                'db_port' => 3306,
-                'db_database' => 'turnoges',
-                'db_username' => 'root',
-            ])->assertUnprocessable()->assertJsonValidationErrors('db_host');
-        } finally {
-            Config::set('app.installer_test_mode', false);
-            if ($hadLock && $originalLock !== null) {
-                file_put_contents($service->lockPath(), $originalLock);
-            } else {
-                $service->markUninstalled();
-            }
-        }
+        $this->actingAs($admin)
+            ->post(route('system.general.update'), [
+                'app_name' => "Turnoges\nAPP_DEBUG=true",
+                'app_url' => 'https://turnoges.soportetecnico.online',
+                'rgpd_retention_years' => 6,
+                'current_password' => 'Password123!',
+            ])
+            ->assertSessionHasErrors('app_name');
     }
 
     public function test_email_2fa_toggle_and_email_change_require_password_verification(): void
@@ -313,5 +300,41 @@ class SecurityHardeningTest extends TestCase
                 ->where('event', 'backup_restored')
                 ->exists()
         );
+    }
+
+    public function test_password_confirmation_from_post_only_route_redirects_to_profile_without_405(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+
+        // 1. Flujo real desde /perfil al pulsar un botón POST protegido por password.confirm
+        $this->actingAs($worker)
+            ->from(route('profile.edit'))
+            ->post(route('profile.two-factor-email.toggle'))
+            ->assertRedirect(route('password.confirm'));
+
+        $this->actingAs($worker)
+            ->post(route('password.confirm.store'), ['password' => 'Password123!'])
+            ->assertRedirect(route('profile.edit'));
+
+        // 2. Incluso si url.intended apunta directamente a una ruta POST-only, evita el 405 y vuelve al perfil
+        $this->actingAs($worker)
+            ->withSession(['url.intended' => route('profile.two-factor-email.toggle')])
+            ->post(route('password.confirm.store'), ['password' => 'Password123!'])
+            ->assertRedirect(route('profile.edit'));
+    }
+
+    public function test_custom_error_pages_render_in_spanish_for_404_and_403(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+
+        $this->actingAs($worker)
+            ->get('/ruta-que-no-existe-turnoges')
+            ->assertNotFound()
+            ->assertSee('Página no encontrada');
+
+        $this->actingAs($worker)
+            ->get(route('users.index'))
+            ->assertForbidden()
+            ->assertSee('Acceso denegado');
     }
 }
