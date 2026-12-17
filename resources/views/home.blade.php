@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ config('app.name', 'Turnoges') }} · Gestión de turnos</title>
+    <title>{{ config('app.name', 'Turnoges') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('brand/turnoges-icon.svg') }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <meta name="theme-color" content="#1F2A44">
@@ -19,10 +19,10 @@
     @vite('resources/js/app.js')
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-turnoges py-2 sticky-top">
-        <div class="container">
+    <header class="navbar navbar-turnoges py-2">
+        <div class="container" style="max-width: 820px;">
             <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
-                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="28" height="28">
+                <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="26" height="26">
                 <span>Turnoges</span>
             </a>
 
@@ -36,7 +36,7 @@
                     </span>
                 </button>
                 @auth
-                    <a href="{{ route('calendar.index') }}" class="btn btn-sm btn-dark px-3">Ir al calendario</a>
+                    <a href="{{ route('calendar.index') }}" class="btn btn-sm btn-dark px-3">Mi calendario</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-sm btn-dark px-3">Iniciar sesión</a>
                 @endauth
@@ -44,110 +44,59 @@
         </div>
     </header>
 
-    <main class="flex-grow-1">
-        {{-- Cabecera principal --}}
-        <section class="py-5 border-bottom bg-white">
-            <div class="container py-md-3" style="max-width: 960px;">
-                <div class="row align-items-center g-4">
-                    <div class="col-12 col-lg-7">
-                        <h1 class="h2 fw-bold mb-3" style="letter-spacing: -0.02em;">
-                            Gestión de turnos, horas y cambios en un solo lugar
-                        </h1>
-                        <p class="text-secondary mb-4">
-                            Turnoges es una aplicación web adaptada a móvil, tablet y ordenador para llevar tu calendario personal de turnos, calcular horas trabajadas, registrar cambios con compañeros y descargar informes en PDF o Excel.
-                        </p>
-                        <div class="d-flex flex-wrap gap-2">
-                            @auth
-                                <a href="{{ route('calendar.index') }}" class="btn btn-dark px-4">Abrir mi calendario</a>
-                                <a href="{{ route('reports.index') }}" class="btn btn-soft px-4">Ver informes</a>
-                            @else
-                                <a href="{{ route('login') }}" class="btn btn-dark px-4">Iniciar sesión</a>
-                                <a href="{{ route('privacy') }}" class="btn btn-soft px-4">Privacidad y RGPD</a>
-                            @endauth
+    <main class="flex-grow-1 d-flex align-items-center py-5">
+        <div class="container" style="max-width: 720px;">
+            <div class="text-center mb-5">
+                <h1 class="h2 fw-bold mb-3">Tus turnos, siempre a mano</h1>
+                <p class="text-secondary mx-auto mb-4" style="max-width: 500px;">
+                    Organiza tu mes con colores, lleva tus horas al día y apunta cambios con compañeros desde el móvil o el ordenador.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    @auth
+                        <a href="{{ route('calendar.index') }}" class="btn btn-dark px-4 py-2">Abrir mi calendario</a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-dark px-4 py-2">Entrar a mi calendario</a>
+                    @endauth
+                </div>
+            </div>
+
+            <div class="row g-3 text-center">
+                <div class="col-12 col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body p-3 p-md-4">
+                            <span class="tg-shift-swatch mb-2" style="background-color: #F5A623; width: 10px; height: 10px;"></span>
+                            <h2 class="h6 fw-semibold mb-1">Tu mes claro</h2>
+                            <p class="small text-secondary mb-0">Mañanas, tardes, noches, dobles y vacaciones a simple vista.</p>
                         </div>
                     </div>
-
-                    <div class="col-12 col-lg-5">
-                        <div class="card">
-                            <div class="card-body p-3 p-md-4">
-                                <div class="small fw-semibold text-secondary mb-3">Tipos de turno y cómputo de horas</div>
-                                <div class="row g-2">
-                                    @foreach ($shiftTypes as $type)
-                                        <div class="col-6">
-                                            <div class="d-flex align-items-center justify-content-between p-2 rounded border small">
-                                                <span class="d-inline-flex align-items-center gap-2 text-truncate">
-                                                    <span class="tg-shift-swatch" style="background-color: {{ $type->color() }};"></span>
-                                                    <span class="text-truncate">{{ $type->label() }}</span>
-                                                </span>
-                                                <span class="text-secondary fw-semibold ms-1">
-                                                    {{ $type->defaultHours() > 0 ? rtrim(rtrim((string) $type->defaultHours(), '0'), '.').'h' : '0h' }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body p-3 p-md-4">
+                            <span class="tg-shift-swatch mb-2" style="background-color: #2F80ED; width: 10px; height: 10px;"></span>
+                            <h2 class="h6 fw-semibold mb-1">Horas al día</h2>
+                            <p class="small text-secondary mb-0">Suma automática e informes mensuales o anuales en PDF y Excel.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body p-3 p-md-4">
+                            <span class="tg-shift-swatch mb-2" style="background-color: #2E9E5B; width: 10px; height: 10px;"></span>
+                            <h2 class="h6 fw-semibold mb-1">Cambios sin líos</h2>
+                            <p class="small text-secondary mb-0">Anota con quién cambiaste y ten controlados los turnos pendientes.</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
-
-        {{-- Resumen de funcionalidades --}}
-        <section class="py-5">
-            <div class="container" style="max-width: 960px;">
-                <div class="row g-3">
-                    <div class="col-12 col-md-4">
-                        <div class="card h-100">
-                            <div class="card-body p-4">
-                                <h2 class="h6 fw-bold mb-2">Calendario personal</h2>
-                                <p class="small text-secondary mb-0">
-                                    Cada usuario accede únicamente a su propio cuadrante con turnos simples, turnos dobles, libres por cambio y vacaciones diferenciados por color.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <div class="card h-100">
-                            <div class="card-body p-4">
-                                <h2 class="h6 fw-bold mb-2">Cambios y horas</h2>
-                                <p class="small text-secondary mb-0">
-                                    Suma automática de horas (7h mañana/tarde, 10h noche y suma en dobles) y control de cambios pendientes indicando quién debe cada turno.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <div class="card h-100">
-                            <div class="card-body p-4">
-                                <h2 class="h6 fw-bold mb-2">Informes y seguridad</h2>
-                                <p class="small text-secondary mb-0">
-                                    Informes mensuales, anuales y de cambios en PDF y Excel, verificación en dos pasos, copias de seguridad y cumplimiento RGPD.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+        </div>
     </main>
 
     <footer class="tg-footer mt-auto">
-        <div class="container py-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 small text-secondary">
-                <div class="d-flex align-items-center gap-2">
-                    <img src="{{ asset('brand/turnoges-icon.svg') }}" alt="Turnoges" width="20" height="20">
-                    <span class="fw-semibold text-dark">Turnoges</span>
-                    <span>· {{ date('Y') }}</span>
-                </div>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
-                    @auth
-                        <a href="{{ route('calendar.index') }}" class="tg-footer-link">Calendario</a>
-                    @else
-                        <a href="{{ route('login') }}" class="tg-footer-link">Iniciar sesión</a>
-                    @endauth
-                </div>
+        <div class="container py-3" style="max-width: 820px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+                <span>Turnoges · {{ date('Y') }}</span>
+                <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
             </div>
         </div>
     </footer>
