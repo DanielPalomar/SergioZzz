@@ -1,13 +1,13 @@
 <x-guest-layout>
     <div class="mb-4">
-        <div class="d-flex align-items-center gap-1 mb-3">
-            <span class="badge rounded-pill px-2 py-1" style="background: #F5A623; color: #1F2A44; font-size: 0.7rem;">Mañana</span>
-            <span class="badge rounded-pill px-2 py-1" style="background: #2F80ED; color: #FFFFFF; font-size: 0.7rem;">Tarde</span>
-            <span class="badge rounded-pill px-2 py-1" style="background: #E07A5F; color: #FFFFFF; font-size: 0.7rem;">Noche</span>
-            <span class="badge rounded-pill px-2 py-1" style="background: #2E9E5B; color: #FFFFFF; font-size: 0.7rem;">Cambios</span>
+        <div class="tg-login-stripe mb-3" aria-hidden="true">
+            <span style="background: #F5A623;"></span>
+            <span style="background: #2F80ED;"></span>
+            <span style="background: #E07A5F;"></span>
+            <span style="background: #2E9E5B;"></span>
         </div>
-        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.025em;">Hola de nuevo</h1>
-        <p class="text-secondary small mb-0">Entra para ver tus turnos, anotar cambios y llevar tus horas sin complicarte.</p>
+        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.028em;">Entra a tu cuadrante</h1>
+        <p class="text-secondary small mb-0">Consulta tus turnos del mes, anota cambios y revisa tus horas acumuladas.</p>
     </div>
 
     @if (session('status'))
@@ -18,7 +18,7 @@
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label small fw-semibold">Tu correo</label>
+            <label for="email" class="form-label small fw-semibold">Correo electrónico</label>
             <input
                 id="email"
                 type="email"
@@ -65,9 +65,9 @@
 
         <div class="form-check mb-4">
             <input id="remember_me" type="checkbox" class="form-check-input" name="remember">
-            <label for="remember_me" class="form-check-label small text-secondary">Mantener mi sesión abierta</label>
+            <label for="remember_me" class="form-check-label small text-secondary">Mantener mi sesión iniciada</label>
         </div>
 
-        <button type="submit" class="btn btn-dark w-100 py-2">Entrar a mi calendario</button>
+        <button type="submit" class="btn btn-dark w-100 py-2">Abrir mi calendario</button>
     </form>
 </x-guest-layout>
