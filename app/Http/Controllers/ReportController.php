@@ -27,7 +27,7 @@ class ReportController extends Controller
             'tab' => ['nullable', 'in:mensual,anual,cambios'],
             'month' => ['nullable', 'date_format:Y-m'],
             'year' => ['nullable', 'integer', 'min:2020', 'max:2100'],
-            'swap_status' => ['nullable', 'in:all,pending,settled'],
+            'swap_status' => ['nullable', 'in:all,pending,settled,owed_to_me,i_owe'],
         ]);
 
         $tab = $validated['tab'] ?? 'mensual';
@@ -160,7 +160,7 @@ class ReportController extends Controller
 
         $validated = $request->validate([
             'year' => ['nullable', 'integer', 'min:2020', 'max:2100'],
-            'swap_status' => ['nullable', 'in:all,pending,settled'],
+            'swap_status' => ['nullable', 'in:all,pending,settled,owed_to_me,i_owe'],
         ]);
 
         $year = isset($validated['year']) ? (int) $validated['year'] : now()->year;
@@ -183,7 +183,7 @@ class ReportController extends Controller
 
         $validated = $request->validate([
             'year' => ['nullable', 'integer', 'min:2020', 'max:2100'],
-            'swap_status' => ['nullable', 'in:all,pending,settled'],
+            'swap_status' => ['nullable', 'in:all,pending,settled,owed_to_me,i_owe'],
         ]);
 
         $year = isset($validated['year']) ? (int) $validated['year'] : now()->year;

@@ -15,10 +15,7 @@
             <div class="col-12 col-lg-5">
                 <section class="card h-100">
                     <div class="card-body p-4">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                            <h2 class="h5 fw-bold mb-0">Ajustes generales y copias</h2>
-                            <a href="{{ route('manuals.admin') }}" data-no-loading class="btn btn-soft btn-sm px-3">Manual admin (PDF)</a>
-                        </div>
+                        <h2 class="h5 fw-bold mb-1">Ajustes generales y copias</h2>
                         <p class="small text-secondary mb-3">Nombre de la aplicación, URL pública, clave de copias ZIP y plazo RGPD.</p>
 
                         <form method="POST" action="{{ route('system.general.update') }}">

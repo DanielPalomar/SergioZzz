@@ -306,6 +306,8 @@
                         <select name="swap_status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
                             <option value="all" @selected($swapStatusParam === 'all')>Todos los cambios</option>
                             <option value="pending" @selected($swapStatusParam === 'pending')>Solo pendientes</option>
+                            <option value="owed_to_me" @selected($swapStatusParam === 'owed_to_me')>Quién me debe turnos</option>
+                            <option value="i_owe" @selected($swapStatusParam === 'i_owe')>A quién le debo turnos</option>
                             <option value="settled" @selected($swapStatusParam === 'settled')>Solo devueltos</option>
                         </select>
                     </form>

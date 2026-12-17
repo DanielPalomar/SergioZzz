@@ -157,6 +157,8 @@ class ShiftReportService
         $filtered = match ($status) {
             'pending' => $pending->values(),
             'settled' => $settled->values(),
+            'owed_to_me' => $owedToMe->values(),
+            'i_owe' => $iOwe->values(),
             default => $allSwaps->values(),
         };
 

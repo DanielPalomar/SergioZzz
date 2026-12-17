@@ -85,7 +85,7 @@ class SmtpAndInstallerTest extends TestCase
         Mail::assertSent(SmtpTestMail::class, fn (SmtpTestMail $mail) => $mail->hasTo('destino@turnoges.test'));
     }
 
-    public function test_installer_mode_operational_lock_and_manual_pdfs_work(): void
+    public function test_installer_mode_and_operational_lock_work(): void
     {
         $admin = $this->makeUser(UserRole::ADMIN);
         $worker = $this->makeUser(UserRole::USER);
@@ -93,11 +93,6 @@ class SmtpAndInstallerTest extends TestCase
         // En modo operativo (por defecto en tests): /instalar devuelve 404 y / carga la página de inicio
         $this->get('/instalar')->assertNotFound();
         $this->get('/')->assertOk()->assertSee('Turnoges');
-
-        // Manuales PDF: usuario puede bajar el suyo pero no el de administrador
-        $this->actingAs($worker)->get(route('manuals.user'))->assertOk();
-        $this->actingAs($worker)->get(route('manuals.admin'))->assertForbidden();
-        $this->actingAs($admin)->get(route('manuals.admin'))->assertOk();
 
         // Usuario normal no puede acceder a la vista de configuración del sistema
         $this->actingAs($worker)->get(route('system.general.index'))->assertForbidden();

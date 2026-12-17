@@ -77,9 +77,6 @@
                             <a href="{{ route('privacy') }}" class="btn btn-soft btn-sm px-3">
                                 Leer política
                             </a>
-                            <a href="{{ route('manuals.user') }}" data-no-loading class="btn btn-soft btn-sm px-3">
-                                Manual de usuario (PDF)
-                            </a>
                             @if (! $user->rgpd_accepted_at)
                                 <form method="POST" action="{{ route('profile.rgpd.accept') }}">
                                     @csrf
