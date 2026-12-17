@@ -24,23 +24,6 @@
             letter-spacing: -0.03em;
             line-height: 1.12;
         }
-        .tg-home-list {
-            border-top: 1px solid var(--tg-border);
-            padding-top: 1.5rem;
-            margin-top: 2rem;
-        }
-        .tg-color-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.28rem 0.62rem;
-            border-radius: 0.4rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            background: var(--tg-surface);
-            border: 1px solid var(--tg-border);
-            color: var(--tg-text);
-        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -87,20 +70,7 @@
                     <a href="{{ route('reports.index') }}" class="btn btn-soft px-3 py-2">Informes</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-dark px-4 py-2">Entrar a mi calendario</a>
-                    <a href="{{ route('privacy') }}" class="btn btn-soft px-3 py-2">Privacidad y RGPD</a>
                 @endauth
-            </div>
-
-            <div class="tg-home-list">
-                <div class="small text-secondary mb-2">Turnos disponibles</div>
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #F5A623;"></span>Mañana · 7h</span>
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #2F80ED;"></span>Tarde · 7h</span>
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #E07A5F;"></span>Noche · 10h</span>
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #8E44AD;"></span>Dobles · 14h / 17h</span>
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #2E9E5B;"></span>Libre por cambio</span>
-                    <span class="tg-color-tag"><span class="tg-shift-swatch" style="background: #F06292;"></span>Vacaciones</span>
-                </div>
             </div>
         </div>
     </main>
