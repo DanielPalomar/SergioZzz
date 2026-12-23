@@ -10,6 +10,10 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (app()->isProduction() && ! $request->isSecure() && ! $request->is('up')) {
+            return redirect()->secure($request->getRequestUri(), 301);
+        }
+
         $response = $next($request);
 
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -20,7 +24,7 @@ class SecurityHeaders
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
-        $csp = implode('; ', [
+        $cspDirectives = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
             "style-src 'self' 'unsafe-inline'",
@@ -31,12 +35,14 @@ class SecurityHeaders
             "form-action 'self'",
             "base-uri 'self'",
             "object-src 'none'",
-        ]);
-        $response->headers->set('Content-Security-Policy', $csp);
+        ];
 
         if ($request->isSecure() || app()->isProduction()) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $cspDirectives[] = 'upgrade-insecure-requests';
+            $response->headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
         }
+
+        $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
 
         // Evita que navegadores o proxies cacheen datos privados tras cerrar sesión
         if ($request->user() !== null && ! $response->headers->has('Content-Disposition')) {
