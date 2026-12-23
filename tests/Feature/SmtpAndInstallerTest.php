@@ -52,7 +52,7 @@ class SmtpAndInstallerTest extends TestCase
         // Usuario normal no puede acceder a SMTP
         $this->actingAs($worker)->get(route('system.smtp.index'))->assertForbidden();
 
-        // Admin guarda configuración SMTP con contraseña cifrada
+        // Admin guarda configuración SMTP con contraseña cifrada (exige current_password)
         $this->actingAs($admin)->post(route('system.smtp.update'), [
             'mail_mailer' => 'smtp',
             'mail_host' => 'smtp.turnoges.test',
@@ -62,6 +62,7 @@ class SmtpAndInstallerTest extends TestCase
             'mail_encryption' => 'ssl',
             'mail_from_address' => 'no-reply@turnoges.test',
             'mail_from_name' => 'Turnoges Notificaciones',
+            'current_password' => 'Password123!',
         ])->assertRedirect(route('system.smtp.index'));
 
         // La contraseña en BD NO se guarda en texto plano

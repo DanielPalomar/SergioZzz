@@ -94,7 +94,7 @@ class InstallController extends Controller
 
         $validated = $request->validate([
             'app_name' => ['required', 'string', 'max:80', 'regex:/^[^\r\n\0]+$/'],
-            'app_url' => ['required', 'url', 'max:255', 'regex:/^[^\r\n\0]+$/'],
+            'app_url' => ['required', 'url:http,https', 'max:255', 'regex:/^[^\r\n\0]+$/'],
             'db_connection' => ['required', Rule::in(['mysql', 'sqlite'])],
             'db_host' => [
                 'nullable',

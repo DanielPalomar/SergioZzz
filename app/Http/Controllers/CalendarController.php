@@ -32,8 +32,8 @@ class CalendarController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'month' => ['nullable', 'date_format:Y-m'],
-            'day' => ['nullable', 'date_format:Y-m-d'],
+            'month' => ['nullable', 'date_format:Y-m', 'after_or_equal:2020-01', 'before_or_equal:2100-12'],
+            'day' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before_or_equal:2100-12-31'],
         ]);
 
         $month = Carbon::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'))->locale('es');
@@ -148,18 +148,22 @@ class CalendarController extends Controller
             || $request->input('shift_type') === ShiftType::LIBRE_CAMBIO->value;
 
         $validated = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d'],
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before_or_equal:2100-12-31'],
             'shift_type' => ['required', Rule::in(ShiftType::values())],
             'is_swap' => ['nullable', 'boolean'],
             'swap_partner_name' => ['nullable', 'string', 'max:120'],
             'swap_original_date' => [
                 'nullable',
                 'date_format:Y-m-d',
+                'after_or_equal:2020-01-01',
+                'before_or_equal:2100-12-31',
                 Rule::requiredIf(fn (): bool => $requiresSwap && filled($request->input('swap_original_shift_type'))),
             ],
             'swap_return_date' => [
                 'nullable',
                 'date_format:Y-m-d',
+                'after_or_equal:2020-01-01',
+                'before_or_equal:2100-12-31',
                 Rule::requiredIf(fn (): bool => $requiresSwap && filled($request->input('swap_return_shift_type'))),
             ],
             'swap_original_shift_type' => [
@@ -343,6 +347,7 @@ class CalendarController extends Controller
     public function settleSwap(Request $request, Shift $shift): RedirectResponse
     {
         Gate::authorize('update', $shift);
+        abort_unless($shift->is_swap, 422, 'Este turno no corresponde a un cambio.');
 
         $shift->update([
             'swap_return_date' => $shift->swap_return_date ?? now()->toDateString(),
@@ -402,9 +407,9 @@ class CalendarController extends Controller
         Gate::authorize('create', Shift::class);
 
         $validated = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d'],
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before_or_equal:2100-12-31'],
             'is_holiday' => ['required', 'boolean'],
-            'name' => ['nullable', 'string', 'max:120'],
+            'name' => ['nullable', 'string', 'max:120', 'regex:/^[^\r\n\0]*$/'],
         ]);
 
         /** @var User $user */

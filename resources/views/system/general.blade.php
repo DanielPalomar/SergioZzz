@@ -161,6 +161,12 @@
                                 </div>
                             </div>
 
+                            <div class="mb-3">
+                                <label for="smtp_current_password" class="form-label small fw-semibold">Tu contraseña actual</label>
+                                <input id="smtp_current_password" name="current_password" type="password" class="form-control @error('current_password') is-invalid @enderror" required autocomplete="current-password">
+                                <x-input-error :messages="$errors->get('current_password')" />
+                            </div>
+
                             <button type="submit" class="btn btn-dark px-4">Guardar correo SMTP</button>
                         </form>
 

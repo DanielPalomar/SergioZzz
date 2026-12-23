@@ -5,8 +5,11 @@ namespace App\Services;
 use App\Models\AccessLog;
 use App\Models\Shift;
 use App\Models\User;
+use App\Models\UserHoliday;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
 class DataRetentionService
@@ -75,11 +78,20 @@ class DataRetentionService
                 'notes' => '[DATOS ANONIMIZADOS POR DERECHO DE SUPRESIÓN RGPD]',
             ]);
 
+            if (Schema::hasTable('user_holidays')) {
+                UserHoliday::query()->where('user_id', $user->id)->delete();
+            }
+
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
+
             $user->forceFill([
                 'name' => "Usuario Anónimo #{$user->id}",
                 'email' => "anonimo_{$user->id}@retencion.local",
                 'anonymized_at' => now(),
                 'is_active' => false,
+                'remember_token' => Str::random(60),
                 'two_factor_email_enabled' => false,
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,

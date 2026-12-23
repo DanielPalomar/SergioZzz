@@ -337,4 +337,144 @@ class SecurityHardeningTest extends TestCase
             ->assertForbidden()
             ->assertSee('Acceso denegado');
     }
+
+    public function test_smtp_update_requires_current_password_and_strict_host_format(): void
+    {
+        $admin = $this->makeUser(UserRole::ADMIN);
+
+        // Sin current_password rechaza el cambio de SMTP
+        $this->actingAs($admin)
+            ->from(route('system.general.index'))
+            ->post(route('system.smtp.update'), [
+                'mail_mailer' => 'smtp',
+                'mail_host' => 'smtp.turnoges.test',
+                'mail_port' => 587,
+                'mail_encryption' => 'tls',
+                'mail_from_address' => 'no-reply@turnoges.test',
+                'mail_from_name' => 'Turnoges',
+            ])
+            ->assertRedirect(route('system.general.index'))
+            ->assertSessionHasErrors('current_password');
+
+        // Host inválido (caracteres especiales / espacios) es rechazado
+        $this->actingAs($admin)
+            ->from(route('system.general.index'))
+            ->post(route('system.smtp.update'), [
+                'mail_mailer' => 'smtp',
+                'mail_host' => 'http://malicioso.test/path',
+                'mail_port' => 587,
+                'mail_encryption' => 'tls',
+                'mail_from_address' => 'no-reply@turnoges.test',
+                'mail_from_name' => 'Turnoges',
+                'current_password' => 'Password123!',
+            ])
+            ->assertRedirect(route('system.general.index'))
+            ->assertSessionHasErrors('mail_host');
+
+        // Esquema no HTTP/HTTPS en app_url es rechazado
+        $this->actingAs($admin)
+            ->from(route('system.general.index'))
+            ->post(route('system.general.update'), [
+                'app_name' => 'Turnoges',
+                'app_url' => 'ftp://turnoges.test',
+                'rgpd_retention_years' => 6,
+                'current_password' => 'Password123!',
+            ])
+            ->assertRedirect(route('system.general.index'))
+            ->assertSessionHasErrors('app_url');
+    }
+
+    public function test_settle_swap_rejects_non_swap_shifts_and_calendar_rejects_out_of_range_dates(): void
+    {
+        $worker = $this->makeUser(UserRole::USER);
+
+        $normalShift = Shift::create([
+            'user_id' => $worker->id,
+            'date' => '2026-12-05',
+            'shift_type' => ShiftType::MANANA,
+            'hours' => 7.0,
+            'is_swap' => false,
+        ]);
+
+        // No se puede saldar un turno normal que no es cambio
+        $this->actingAs($worker)
+            ->post(route('calendar.shifts.settle', $normalShift))
+            ->assertStatus(422);
+
+        $normalShift->refresh();
+        $this->assertFalse($normalShift->swap_settled);
+        $this->assertNull($normalShift->swap_return_date);
+
+        // Fechas fuera de rango (2020..2100) son rechazadas tanto en turnos como en festivos
+        $this->actingAs($worker)
+            ->postJson(route('calendar.shifts.upsert'), [
+                'date' => '9999-12-31',
+                'shift_type' => ShiftType::MANANA->value,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('date');
+
+        $this->actingAs($worker)
+            ->postJson(route('calendar.holidays.toggle'), [
+                'date' => '1990-01-01',
+                'is_holiday' => true,
+                'name' => 'Fuera de rango',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('date');
+    }
+
+    public function test_rgpd_anonymization_and_password_reset_purge_custom_holidays_and_sessions(): void
+    {
+        $admin = $this->makeUser(UserRole::ADMIN);
+        $worker = $this->makeUser(UserRole::USER);
+
+        \App\Models\UserHoliday::create([
+            'user_id' => $worker->id,
+            'date' => '2026-12-15',
+            'name' => 'Nota privada de festivo',
+            'is_holiday' => true,
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('sessions')->insert([
+            'id' => 'sesion-activa-worker-1',
+            'user_id' => $worker->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'test',
+            'last_activity' => time(),
+        ]);
+
+        // Cuando el admin cambia la contraseña del usuario, se revocan sus sesiones activas
+        $this->actingAs($admin)->put(route('users.update', $worker), [
+            'name' => $worker->name,
+            'email' => $worker->email,
+            'role' => UserRole::USER->value,
+            'is_active' => true,
+            'password' => 'NuevaClaveSegura99!',
+            'password_confirmation' => 'NuevaClaveSegura99!',
+        ])->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'sesion-activa-worker-1']);
+
+        // Al anonimizar por RGPD, se eliminan también los festivos personalizados con texto privado
+        $this->actingAs($admin)
+            ->post(route('users.anonymize', $worker))
+            ->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseMissing('user_holidays', ['user_id' => $worker->id]);
+    }
+
+    public function test_manual_routes_enforce_authentication_and_admin_role_isolation(): void
+    {
+        $admin = $this->makeUser(UserRole::ADMIN);
+        $worker = $this->makeUser(UserRole::USER);
+
+        $this->get(route('manuals.user'))->assertRedirect(route('login'));
+        $this->get(route('manuals.admin'))->assertRedirect(route('login'));
+
+        $this->actingAs($worker)->get(route('manuals.user'))->assertOk();
+        $this->actingAs($worker)->get(route('manuals.admin'))->assertForbidden();
+        $this->actingAs($admin)->get(route('manuals.admin'))->assertOk();
+    }
 }

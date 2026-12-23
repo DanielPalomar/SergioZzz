@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\AccessLog;
 use App\Models\User;
+use App\Models\UserHoliday;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -83,10 +85,15 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'roles' => $user->getRoleNames()->values(),
                 'two_factor_email_enabled' => (bool) $user->two_factor_email_enabled,
-                'two_factor_totp_enabled' => $user->hasTotpTwoFactor(),
                 'rgpd_accepted_at' => $user->rgpd_accepted_at?->toIso8601String(),
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
+            'custom_holidays' => Schema::hasTable('user_holidays')
+                ? UserHoliday::query()
+                    ->where('user_id', $user->id)
+                    ->orderBy('date')
+                    ->get(['date', 'name', 'is_holiday', 'created_at'])
+                : [],
             'shifts' => $user->shifts()
                 ->orderBy('date')
                 ->get([
@@ -140,9 +147,18 @@ class ProfileController extends Controller
             $year = (int) $validated['year'];
             $query->whereBetween('date', ["{$year}-01-01", "{$year}-12-31"]);
             $deleted = $query->delete();
+            if (Schema::hasTable('user_holidays')) {
+                UserHoliday::query()
+                    ->where('user_id', $user->id)
+                    ->whereBetween('date', ["{$year}-01-01", "{$year}-12-31"])
+                    ->delete();
+            }
             $message = "Tu calendario de {$year} se ha vaciado ({$deleted} turno(s) eliminados).";
         } else {
             $deleted = $query->delete();
+            if (Schema::hasTable('user_holidays')) {
+                UserHoliday::query()->where('user_id', $user->id)->delete();
+            }
             $message = "Tu calendario completo se ha vaciado ({$deleted} turno(s) eliminados).";
         }
 

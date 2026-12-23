@@ -7,12 +7,14 @@ use App\Enums\UserRole;
 use App\Models\AccessLog;
 use App\Models\Shift;
 use App\Models\User;
+use App\Models\UserHoliday;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -203,6 +205,9 @@ class BackupController extends Controller
 
                     if ($replaceExisting) {
                         $user->shifts()->delete();
+                        if (Schema::hasTable('user_holidays')) {
+                            UserHoliday::query()->where('user_id', $user->id)->delete();
+                        }
                     }
 
                     $shiftsList = is_array($userData['shifts'] ?? null) ? array_slice($userData['shifts'], 0, 5000) : [];
@@ -215,7 +220,10 @@ class BackupController extends Controller
                         $typeValue = (string) ($shiftData['shift_type'] ?? '');
                         $date = (string) ($shiftData['date'] ?? '');
 
-                        if (! in_array($typeValue, ShiftType::values(), true) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                        if (! in_array($typeValue, ShiftType::values(), true)
+                            || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)
+                            || $date < '2020-01-01'
+                            || $date > '2100-12-31') {
                             continue;
                         }
 
@@ -252,6 +260,25 @@ class BackupController extends Controller
                             ]
                         );
                         $restoredShifts++;
+                    }
+
+                    if (Schema::hasTable('user_holidays') && is_array($userData['custom_holidays'] ?? null)) {
+                        foreach (array_slice($userData['custom_holidays'], 0, 1000) as $holidayData) {
+                            if (! is_array($holidayData)) {
+                                continue;
+                            }
+                            $hDate = (string) ($holidayData['date'] ?? '');
+                            if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $hDate) || $hDate < '2020-01-01' || $hDate > '2100-12-31') {
+                                continue;
+                            }
+                            $hFlag = (bool) ($holidayData['is_holiday'] ?? true);
+                            $hName = isset($holidayData['name']) ? mb_substr(trim((string) $holidayData['name']), 0, 120) : null;
+
+                            UserHoliday::updateOrCreate(
+                                ['user_id' => $user->id, 'date' => $hDate],
+                                ['is_holiday' => $hFlag, 'name' => $hFlag ? ($hName ?: 'Festivo') : null]
+                            );
+                        }
                     }
                 }
             });
@@ -293,6 +320,17 @@ class BackupController extends Controller
                 'swap_settled' => $shift->swap_settled,
                 'notes' => $shift->notes,
             ])->values()->all(),
+            'custom_holidays' => Schema::hasTable('user_holidays')
+                ? UserHoliday::query()
+                    ->where('user_id', $user->id)
+                    ->orderBy('date')
+                    ->get()
+                    ->map(fn (UserHoliday $h): array => [
+                        'date' => $h->date->toDateString(),
+                        'name' => $h->name,
+                        'is_holiday' => (bool) $h->is_holiday,
+                    ])->values()->all()
+                : [],
         ];
     }
 

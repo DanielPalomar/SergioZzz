@@ -7,6 +7,7 @@ use App\Models\AccessLog;
 use App\Models\AppSetting;
 use App\Models\Shift;
 use App\Models\User;
+use App\Models\UserHoliday;
 use App\Services\InstallationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,9 @@ class SystemResetController extends Controller
         if ($scope === 'user_shifts') {
             $targetUser = User::findOrFail($validated['target_user_id']);
             $deletedShifts = $targetUser->shifts()->delete();
+            if (Schema::hasTable('user_holidays')) {
+                UserHoliday::query()->where('user_id', $targetUser->id)->delete();
+            }
 
             AccessLog::record($request, 'admin_reset_user_shifts', $admin->id);
 
@@ -72,6 +76,9 @@ class SystemResetController extends Controller
 
             DB::transaction(function () use ($clearLogs, &$deletedShifts): void {
                 $deletedShifts = Shift::query()->delete();
+                if (Schema::hasTable('user_holidays')) {
+                    UserHoliday::query()->delete();
+                }
 
                 if ($clearLogs) {
                     Activity::query()->delete();
@@ -91,6 +98,9 @@ class SystemResetController extends Controller
 
             DB::transaction(function () use ($admin, $clearLogs, &$deletedShifts, &$deletedUsers): void {
                 $deletedShifts = Shift::query()->delete();
+                if (Schema::hasTable('user_holidays')) {
+                    UserHoliday::query()->delete();
+                }
 
                 $deletedUsers = User::query()
                     ->where('id', '!=', $admin->id)
@@ -126,6 +136,9 @@ class SystemResetController extends Controller
 
         DB::transaction(function () use ($admin, &$deletedShifts, &$deletedUsers): void {
             $deletedShifts = Shift::query()->delete();
+            if (Schema::hasTable('user_holidays')) {
+                UserHoliday::query()->delete();
+            }
             $deletedUsers = User::query()->where('id', '!=', $admin->id)->delete();
             AppSetting::query()->delete();
             Activity::query()->delete();

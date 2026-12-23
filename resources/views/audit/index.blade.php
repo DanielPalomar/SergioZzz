@@ -9,6 +9,7 @@
         'two_factor_email_enabled' => ['2FA correo activado', 'tg-pill-primary'],
         'two_factor_email_disabled' => ['2FA correo desactivado', 'tg-pill-warning'],
         'rgpd_consent_recorded' => ['Privacidad aceptada', 'tg-pill-success'],
+        'password_changed' => ['Contraseña actualizada', 'tg-pill-primary'],
         'user_calendar_reset' => ['Calendario personal vaciado', 'tg-pill-warning'],
         'admin_reset_user_shifts' => ['Turnos de usuario vaciados', 'tg-pill-warning'],
         'admin_reset_all_shifts' => ['Todos los turnos vaciados', 'tg-pill-danger'],

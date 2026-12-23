@@ -55,7 +55,7 @@ class SystemSettingsController extends Controller
 
         $validated = $request->validate([
             'app_name' => ['required', 'string', 'max:80', 'regex:/^[^\r\n\0]+$/'],
-            'app_url' => ['required', 'url', 'max:255', 'regex:/^[^\r\n\0]+$/'],
+            'app_url' => ['required', 'url:http,https', 'max:255', 'regex:/^[^\r\n\0]+$/'],
             'rgpd_retention_years' => ['required', 'integer', 'min:1', 'max:30'],
             'backup_password' => ['nullable', 'string', 'min:8', 'max:120', 'regex:/^[^\r\n\0]+$/'],
             'clear_backup_password' => ['nullable', 'boolean'],

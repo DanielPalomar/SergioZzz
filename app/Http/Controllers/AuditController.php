@@ -17,14 +17,15 @@ class AuditController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $search = trim((string) ($validated['search'] ?? ''));
+        $escapedSearch = addcslashes($search, '%_\\');
 
         $accessEvents = AccessLog::query()
             ->with('user:id,name,email')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($q) use ($search): void {
-                    $q->where('event', 'like', "%{$search}%")
-                        ->orWhere('ip_address', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+            ->when($search !== '', function ($query) use ($escapedSearch): void {
+                $query->where(function ($q) use ($escapedSearch): void {
+                    $q->where('event', 'like', "%{$escapedSearch}%")
+                        ->orWhere('ip_address', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$escapedSearch}%")->orWhere('email', 'like', "%{$escapedSearch}%"));
                 });
             })
             ->latest('occurred_at')
@@ -33,9 +34,9 @@ class AuditController extends Controller
 
         $changes = Activity::query()
             ->with('causer')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where('description', 'like', "%{$search}%")
-                    ->orWhere('log_name', 'like', "%{$search}%");
+            ->when($search !== '', function ($query) use ($escapedSearch): void {
+                $query->where('description', 'like', "%{$escapedSearch}%")
+                    ->orWhere('log_name', 'like', "%{$escapedSearch}%");
             })
             ->latest()
             ->paginate(20, ['*'], 'cambios')

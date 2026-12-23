@@ -28,14 +28,25 @@ class SmtpSettingsController extends Controller
 
         $validated = $request->validate([
             'mail_mailer' => ['required', Rule::in(['smtp', 'log'])],
-            'mail_host' => ['nullable', 'string', 'max:255', Rule::requiredIf($request->input('mail_mailer') === 'smtp')],
+            'mail_host' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[A-Za-z0-9.\-]+$/',
+                Rule::requiredIf($request->input('mail_mailer') === 'smtp'),
+            ],
             'mail_port' => ['nullable', 'integer', 'min:1', 'max:65535', Rule::requiredIf($request->input('mail_mailer') === 'smtp')],
-            'mail_username' => ['nullable', 'string', 'max:255'],
-            'mail_password' => ['nullable', 'string', 'max:255'],
+            'mail_username' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]*$/'],
+            'mail_password' => ['nullable', 'string', 'max:255', 'regex:/^[^\r\n\0]*$/'],
             'clear_password' => ['nullable', 'boolean'],
             'mail_encryption' => ['required', Rule::in(['tls', 'ssl', 'none'])],
             'mail_from_address' => ['required', 'email', 'max:255'],
-            'mail_from_name' => ['required', 'string', 'max:120'],
+            'mail_from_name' => ['required', 'string', 'max:120', 'regex:/^[^\r\n\0]+$/'],
+            'current_password' => ['required', 'current_password'],
+        ], [
+            'current_password.required' => 'Introduce tu contraseña actual para modificar el servidor SMTP.',
+            'current_password.current_password' => 'La contraseña actual no es correcta.',
+            'mail_host.regex' => 'El servidor SMTP solo puede contener letras, números, puntos y guiones.',
         ]);
 
         AppSetting::setValue('mail_mailer', $validated['mail_mailer']);

@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
@@ -21,15 +23,19 @@ class UserManagementController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
-        $search = trim((string) $request->query('search', ''));
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim((string) ($validated['search'] ?? ''));
+        $escapedSearch = addcslashes($search, '%_\\');
 
         $users = User::query()
             ->with('roles')
             ->withCount('shifts')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($q) use ($search): void {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+            ->when($search !== '', function ($query) use ($escapedSearch): void {
+                $query->where(function ($q) use ($escapedSearch): void {
+                    $q->where('name', 'like', "%{$escapedSearch}%")
+                        ->orWhere('email', 'like', "%{$escapedSearch}%");
                 });
             })
             ->orderBy('name')
@@ -118,17 +124,28 @@ class UserManagementController extends Controller
         }
 
         DB::transaction(function () use ($validated, $user): void {
+            $passwordChanged = ! empty($validated['password']);
+            $deactivated = ! (bool) $validated['is_active'];
+
             $user->name = $validated['name'];
             $user->email = $validated['email'];
             $user->is_active = (bool) $validated['is_active'];
             $user->two_factor_email_enabled = (bool) ($validated['two_factor_email_enabled'] ?? false);
 
-            if (! empty($validated['password'])) {
+            if ($passwordChanged) {
                 $user->password = Hash::make($validated['password']);
+            }
+
+            if ($passwordChanged || $deactivated) {
+                $user->setRememberToken(Str::random(60));
             }
 
             $user->save();
             $user->syncRoles(Role::findOrCreate($validated['role'], 'web'));
+
+            if (($passwordChanged || $deactivated) && Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
         });
 
         return redirect()->route('users.index')->with('status', 'user-updated');
