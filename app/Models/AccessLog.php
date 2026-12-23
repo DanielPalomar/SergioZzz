@@ -34,9 +34,9 @@ class AccessLog extends Model
     {
         static::create([
             'user_id' => $userId,
-            'ip_address' => $request->ip(),
+            'ip_address' => $request->ip() ? mb_substr((string) $request->ip(), 0, 45) : null,
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
-            'event' => $event,
+            'event' => mb_substr($event, 0, 64),
             'occurred_at' => now(),
         ]);
     }

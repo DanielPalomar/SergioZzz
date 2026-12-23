@@ -29,8 +29,6 @@ class User extends Authenticatable
         'password',
         'is_active',
         'two_factor_email_enabled',
-        'rgpd_accepted_at',
-        'anonymized_at',
     ];
 
     protected $hidden = [

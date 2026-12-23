@@ -477,4 +477,35 @@ class SecurityHardeningTest extends TestCase
         $this->actingAs($worker)->get(route('manuals.admin'))->assertForbidden();
         $this->actingAs($admin)->get(route('manuals.admin'))->assertOk();
     }
+
+    public function test_database_security_encrypts_cached_secrets_sessions_and_hardens_pdo_options(): void
+    {
+        // 1. Conexión MySQL/MariaDB exige InnoDB, prepared statements nativos y bloquea LOCAL INFILE y MULTI STATEMENTS
+        $mysql = config('database.connections.mysql');
+        $this->assertSame('InnoDB', $mysql['engine']);
+        $this->assertTrue($mysql['strict']);
+        $this->assertFalse($mysql['options'][\PDO::ATTR_EMULATE_PREPARES]);
+        $localInfileConst = PHP_VERSION_ID >= 80500 ? \Pdo\Mysql::ATTR_LOCAL_INFILE : \PDO::MYSQL_ATTR_LOCAL_INFILE;
+        $multiStmtConst = PHP_VERSION_ID >= 80500 ? \Pdo\Mysql::ATTR_MULTI_STATEMENTS : \PDO::MYSQL_ATTR_MULTI_STATEMENTS;
+        $this->assertFalse($mysql['options'][$localInfileConst]);
+        $this->assertFalse($mysql['options'][$multiStmtConst]);
+
+        // 2. Cifrado de sesiones en BD activo por defecto
+        $this->assertTrue((bool) config('session.encrypt'));
+
+        // 3. Los secretos cifrados de AppSetting jamás se guardan en texto plano dentro de la caché persistente (BD)
+        $secretSmtp = 'SuperSecretSmtpKey_998877!';
+        \App\Models\AppSetting::setValue('mail_password', $secretSmtp, true);
+        $this->assertSame($secretSmtp, \App\Models\AppSetting::getValue('mail_password'));
+
+        $rawCached = \Illuminate\Support\Facades\Cache::get('turnoges:app_settings:v2');
+        $this->assertIsArray($rawCached);
+        $this->assertNotSame($secretSmtp, $rawCached['mail_password']['v'] ?? null);
+        $this->assertStringNotContainsString($secretSmtp, json_encode($rawCached));
+
+        // 4. Mass assignment en User no incluye campos de auditoría RGPD
+        $fillable = (new User)->getFillable();
+        $this->assertNotContains('anonymized_at', $fillable);
+        $this->assertNotContains('rgpd_accepted_at', $fillable);
+    }
 }

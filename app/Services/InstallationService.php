@@ -124,7 +124,10 @@ class InstallationService
 
         new PDO($dsn, $username, $password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_EMULATE_PREPARES => false,
             PDO::ATTR_TIMEOUT => 5,
+            PDO::MYSQL_ATTR_LOCAL_INFILE => false,
+            PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
         ]);
     }
 
@@ -150,6 +153,9 @@ class InstallationService
             $envUpdates = [
                 'APP_NAME' => $appName,
                 'APP_URL' => $appUrl,
+                'SESSION_ENCRYPT' => 'true',
+                'SESSION_HTTP_ONLY' => 'true',
+                'SESSION_SAME_SITE' => 'lax',
                 'DB_CONNECTION' => $driver,
                 'DB_URL' => '',
                 'DB_HOST' => $driver === 'mysql' ? (string) ($data['db_host'] ?? '127.0.0.1') : '127.0.0.1',

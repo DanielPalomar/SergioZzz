@@ -12,7 +12,16 @@ use Throwable;
 
 class AppSetting extends Model
 {
-    private const CACHE_KEY = 'turnoges:app_settings';
+    private const LEGACY_CACHE_KEY = 'turnoges:app_settings';
+
+    private const CACHE_KEY = 'turnoges:app_settings:v2';
+
+    /**
+     * Caché descifrada únicamente en memoria RAM de la petición actual (nunca en la tabla `cache` de BD).
+     *
+     * @var array<string, string|null>|null
+     */
+    private static ?array $runtimeDecrypted = null;
 
     protected $fillable = [
         'key',
@@ -56,30 +65,52 @@ class AppSetting extends Model
      */
     public static function allCached(): array
     {
+        if (static::$runtimeDecrypted !== null) {
+            return static::$runtimeDecrypted;
+        }
+
         try {
             if (! Schema::hasTable('app_settings')) {
                 return [];
             }
 
-            return Cache::rememberForever(self::CACHE_KEY, function (): array {
-                $result = [];
-
-                foreach (static::query()->get() as $setting) {
-                    $val = $setting->value;
-
-                    if ($setting->is_encrypted && $val !== null && $val !== '') {
-                        try {
-                            $val = Crypt::decryptString($val);
-                        } catch (Throwable) {
-                            $val = null;
-                        }
-                    }
-
-                    $result[$setting->key] = $val;
+            // En la caché persistente (BD/archivo) solo guardamos el ciphertext cifrado, jamás secretos en texto plano
+            $rawRows = Cache::rememberForever(self::CACHE_KEY, function (): array {
+                try {
+                    Cache::forget(self::LEGACY_CACHE_KEY);
+                } catch (Throwable) {
                 }
 
-                return $result;
+                $rows = [];
+                foreach (static::query()->get(['key', 'value', 'is_encrypted']) as $setting) {
+                    $rows[$setting->key] = [
+                        'v' => $setting->value,
+                        'e' => (bool) $setting->is_encrypted,
+                    ];
+                }
+
+                return $rows;
             });
+
+            $result = [];
+            foreach ($rawRows as $key => $entry) {
+                if (! is_array($entry)) {
+                    continue;
+                }
+                $val = $entry['v'] ?? null;
+                if (! empty($entry['e']) && is_string($val) && $val !== '') {
+                    try {
+                        $val = Crypt::decryptString($val);
+                    } catch (Throwable) {
+                        $val = null;
+                    }
+                }
+                $result[(string) $key] = $val;
+            }
+
+            static::$runtimeDecrypted = $result;
+
+            return $result;
         } catch (Throwable) {
             return [];
         }
@@ -87,8 +118,11 @@ class AppSetting extends Model
 
     public static function forgetCache(): void
     {
+        static::$runtimeDecrypted = null;
+
         try {
             Cache::forget(self::CACHE_KEY);
+            Cache::forget(self::LEGACY_CACHE_KEY);
         } catch (Throwable) {
             // Ignora si el driver de caché aún no está inicializado
         }
