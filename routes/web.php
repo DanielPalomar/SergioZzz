@@ -5,6 +5,7 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SmtpSettingsController;
@@ -66,6 +67,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/perfil/2fa-email', [ProfileController::class, 'toggleEmailTwoFactor'])
         ->middleware(['password.confirm', 'throttle:6,1'])
         ->name('profile.two-factor-email.toggle');
+    Route::get('/manual/usuario', [ManualController::class, 'userManual'])
+        ->middleware('throttle:20,1')
+        ->name('manuals.user');
     Route::post('/perfil/rgpd/aceptar', [ProfileController::class, 'acceptRgpd'])->name('profile.rgpd.accept');
     Route::get('/perfil/exportar-datos', [ProfileController::class, 'exportPersonalData'])
         ->middleware('throttle:10,1')
@@ -124,6 +128,9 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/sistema/reseteo', [SystemResetController::class, 'reset'])
             ->middleware('throttle:5,1')
             ->name('system.reset.execute');
+        Route::get('/manual/administrador', [ManualController::class, 'adminManual'])
+            ->middleware('throttle:20,1')
+            ->name('manuals.admin');
     });
 });
 

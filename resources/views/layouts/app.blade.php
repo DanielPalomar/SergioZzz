@@ -103,6 +103,10 @@
                         <a href="{{ route('calendar.index') }}" class="tg-footer-link">Calendario</a>
                         <a href="{{ route('reports.index') }}" class="tg-footer-link">Informes</a>
                         <a href="{{ route('profile.edit') }}" class="tg-footer-link">Mi cuenta</a>
+                        <a href="{{ route('manuals.user') }}" target="_blank" rel="noopener noreferrer" data-no-loading class="tg-footer-link">Guía de uso</a>
+                        @role('admin')
+                            <a href="{{ route('manuals.admin') }}" target="_blank" rel="noopener noreferrer" data-no-loading class="tg-footer-link">Guía admin</a>
+                        @endrole
                         <a href="{{ route('privacy') }}" class="tg-footer-link">Privacidad y RGPD</a>
                     </div>
                 </div>
