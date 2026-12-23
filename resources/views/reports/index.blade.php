@@ -6,7 +6,7 @@
                 <p class="small text-secondary mb-0">Resumen claro de tus horas, turnos y cambios, listo para descargar en PDF o Excel.</p>
             </div>
 
-            <div class="d-inline-flex p-1 rounded-pill tg-subbox gap-1">
+            <div class="d-inline-flex flex-wrap p-1 rounded-pill tg-subbox gap-1">
                 <a
                     href="{{ route('reports.index', ['tab' => 'mensual', 'month' => $monthParam, 'year' => $yearParam]) }}"
                     class="btn btn-sm btn-pill px-3 {{ $tab === 'mensual' ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
@@ -20,12 +20,27 @@
                     Anual
                 </a>
                 <a
-                    href="{{ route('reports.index', ['tab' => 'cambios', 'year' => $yearParam, 'swap_status' => $swapStatusParam]) }}"
-                    class="btn btn-sm btn-pill px-3 {{ $tab === 'cambios' ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
+                    href="{{ route('reports.index', ['tab' => 'cambios', 'year' => $yearParam, 'swap_status' => 'all']) }}"
+                    class="btn btn-sm btn-pill px-3 {{ $tab === 'cambios' && ! in_array($swapStatusParam, ['owed_to_me', 'i_owe'], true) ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
                 >
-                    Turnos cambiados
-                    @if ($swaps['pendingCount'] > 0)
-                        <span class="badge rounded-pill ms-1" style="background: #F5A623; color: #1F2A44;">{{ $swaps['pendingCount'] }}</span>
+                    Cambios
+                </a>
+                <a
+                    href="{{ route('reports.index', ['tab' => 'cambios', 'year' => $yearParam, 'swap_status' => 'owed_to_me']) }}"
+                    class="btn btn-sm btn-pill px-3 {{ $tab === 'cambios' && $swapStatusParam === 'owed_to_me' ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
+                >
+                    Quién me debe
+                    @if ($swaps['owedToMeCount'] > 0)
+                        <span class="badge rounded-pill ms-1" style="background: #2E9E5B; color: #FFFFFF;">{{ $swaps['owedToMeCount'] }}</span>
+                    @endif
+                </a>
+                <a
+                    href="{{ route('reports.index', ['tab' => 'cambios', 'year' => $yearParam, 'swap_status' => 'i_owe']) }}"
+                    class="btn btn-sm btn-pill px-3 {{ $tab === 'cambios' && $swapStatusParam === 'i_owe' ? 'btn-dark' : 'btn-link text-secondary text-decoration-none' }}"
+                >
+                    A quién le debo
+                    @if ($swaps['iOweCount'] > 0)
+                        <span class="badge rounded-pill ms-1" style="background: #E07A5F; color: #FFFFFF;">{{ $swaps['iOweCount'] }}</span>
                     @endif
                 </a>
             </div>

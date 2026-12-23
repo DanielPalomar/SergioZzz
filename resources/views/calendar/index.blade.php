@@ -17,6 +17,16 @@
             && ! $swap->swap_settled
             && $swap->swap_return_date === null
             && $swap->swap_direction !== 'settled';
+        $swapRole = null;
+        if ($swap !== null && $shift !== null) {
+            if ($shift->is_swap) {
+                $swapRole = 'libre';
+            } elseif ($swap->swap_return_date?->toDateString() === $shift->date->toDateString()) {
+                $swapRole = 'devolucion';
+            } else {
+                $swapRole = 'cambiado';
+            }
+        }
 
         return [
             'date' => $day['dateString'],
@@ -39,6 +49,8 @@
                 'hours' => $shift->hours,
                 'is_swap' => $swap !== null,
                 'swap_is_primary' => (bool) $shift->is_swap,
+                'swap_role' => $swapRole,
+                'swap_primary_date' => $swap?->date?->toDateString() ?? '',
                 'swap_partner_name' => $swap?->swap_partner_name ?? '',
                 'swap_original_date' => $swap?->swap_original_date?->toDateString() ?? '',
                 'swap_original_shift_type' => $changedShift?->shift_type->value ?? '',
@@ -48,13 +60,16 @@
                 'swap_settled' => (bool) ($swap?->swap_settled ?? false),
                 'swap_info' => $swap ? [
                     'partner' => $partnerName,
+                    'primary_date' => $swap->date->toDateString(),
+                    'primary_date_label' => $swap->date->format('d/m/Y'),
                     'changed_date' => $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha',
                     'changed_shift' => $changedShift?->shift_type->label() ?? 'Sin turno asignado',
-                    'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Sin fecha',
-                    'return_shift' => $returnShift?->shift_type->label() ?? 'Sin turno asignado',
+                    'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Pendiente',
+                    'return_shift' => $returnShift?->shift_type->label() ?? ($swapPending ? 'Sin asignar' : 'Saldado'),
+                    'is_pending' => $swapPending,
                     'debt' => $swapPending
                         ? ($swap->swap_direction === 'i_owe' ? 'Debes un turno a '.$partnerName : $partnerName.' te debe un turno')
-                        : 'Devuelto o saldado',
+                        : 'Cambio devuelto',
                 ] : null,
                 'notes' => $shift->notes ?? '',
             ] : null,
@@ -169,6 +184,16 @@
                                 @php
                                     /** @var \App\Models\Shift|null $shift */
                                     $shift = $day['shift'];
+                                    $tileSwap = $shift ? ($shift->is_swap ? $shift : $shift->swapParent) : null;
+                                    $tileSwapRole = null;
+                                    if ($tileSwap && $shift) {
+                                        $tileSwapRole = $shift->is_swap
+                                            ? 'libre'
+                                            : ($tileSwap->swap_return_date?->toDateString() === $shift->date->toDateString() ? 'devolucion' : 'cambiado');
+                                    }
+                                    $tilePartnerFirst = $tileSwap && $tileSwap->swap_partner_name
+                                        ? explode(' ', trim($tileSwap->swap_partner_name))[0]
+                                        : '';
                                     $tileStyle = $shift
                                         ? "--day-bg: {$shift->shift_type->color()}; --day-fg: {$shift->shift_type->textColor()};"
                                         : '';
@@ -188,8 +213,8 @@
                                                 @if ($day['isHoliday'] ?? false)
                                                     <span class="md-holiday-dot d-md-none" title="{{ $day['holidayName'] ?: 'Festivo' }}"></span>
                                                 @endif
-                                                @if ($shift?->is_swap)
-                                                    <span class="d-none d-md-inline" title="Cambio de turno">⇄</span>
+                                                @if ($tileSwap)
+                                                    <span class="d-none d-md-inline" title="Vinculado a cambio de turno">⇄</span>
                                                 @endif
                                                 @if ($shift?->notes)
                                                     <span class="d-none d-md-inline" title="Tiene nota">•</span>
@@ -212,9 +237,17 @@
                                                     <span class="md-sticker-hrs d-none d-md-inline">{{ $fmtHours($shift->hours) }}h</span>
                                                 @endif
                                             </div>
-                                            @if ($shift->is_swap && $shift->swap_partner_name)
+                                            @if ($tileSwap)
                                                 <div class="md-day-swap-note d-none d-md-block">
-                                                    ⇄ {{ explode(' ', trim($shift->swap_partner_name))[0] }}
+                                                    @if ($tileSwapRole === 'devolucion')
+                                                        ⇄ Dev. {{ $tilePartnerFirst ?: 'cambio' }}
+                                                    @elseif ($tileSwapRole === 'cambiado')
+                                                        ⇄ Cambio {{ $tilePartnerFirst }}
+                                                    @elseif ($tilePartnerFirst)
+                                                        ⇄ {{ $tilePartnerFirst }}
+                                                    @else
+                                                        ⇄ Cambio
+                                                    @endif
                                                 </div>
                                             @endif
                                         @endif
@@ -336,6 +369,19 @@
 
                     {{-- TAB 2: DETALLE, NOTAS Y CAMBIO DE TURNO --}}
                     <div id="dockPaneDetail" class="d-none">
+                        <div id="detailSwapInfo" class="tg-subbox p-3 mb-3 small d-none" role="status">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="fw-bold">Detalle del cambio</span>
+                                <span id="detailSwapInfoDebt" class="tg-pill"></span>
+                            </div>
+                            <div class="mb-1"><span class="text-secondary">Con quién:</span> <strong id="detailSwapInfoPartner"></strong></div>
+                            <div class="mb-1"><span class="text-secondary">Día cambiado:</span> <span id="detailSwapInfoChanged" class="fw-medium"></span></div>
+                            <div><span class="text-secondary">Devolución:</span> <span id="detailSwapInfoReturn" class="fw-medium"></span></div>
+                            <button type="button" id="detailSwapJumpPrimaryBtn" class="btn btn-sm btn-soft w-100 mt-2 d-none">
+                                Editar desde el día libre
+                            </button>
+                        </div>
+
                         <form method="POST" action="{{ route('calendar.shifts.upsert') }}" id="detailShiftForm">
                             @csrf
                             <input type="hidden" name="date" id="detail_date">
@@ -406,13 +452,6 @@
                                         <option value="settled">Ya está saldado</option>
                                     </select>
                                 </div>
-                            </div>
-
-                            <div id="detailSwapInfo" class="alert alert-info py-2 small d-none" role="status">
-                                <div><strong>Cambio con:</strong> <span id="detailSwapInfoPartner"></span></div>
-                                <div><strong>Día cambiado:</strong> <span id="detailSwapInfoChanged"></span></div>
-                                <div><strong>Devolución:</strong> <span id="detailSwapInfoReturn"></span></div>
-                                <div class="fw-semibold mt-1" id="detailSwapInfoDebt"></div>
                             </div>
 
                             <div class="mb-3">
@@ -643,11 +682,17 @@
 
                     bodySlot.appendChild(sticker);
 
-                    if (s.is_swap && s.swap_partner_name) {
+                    if (s.is_swap) {
                         const partnerDiv = document.createElement('div');
                         partnerDiv.className = 'md-day-swap-note d-none d-md-block';
-                        const firstPartner = s.swap_partner_name.trim().split(' ')[0] || 'Cambio';
-                        partnerDiv.textContent = `⇄ ${firstPartner}`;
+                        const firstPartner = (s.swap_partner_name || '').trim().split(' ')[0] || '';
+                        if (s.swap_role === 'devolucion') {
+                            partnerDiv.textContent = `⇄ Dev. ${firstPartner || 'cambio'}`;
+                        } else if (s.swap_role === 'cambiado') {
+                            partnerDiv.textContent = `⇄ Cambio ${firstPartner}`.trim();
+                        } else {
+                            partnerDiv.textContent = `⇄ ${firstPartner || 'Cambio'}`;
+                        }
                         bodySlot.appendChild(partnerDiv);
                     }
                 } else {
@@ -742,7 +787,27 @@
                     document.getElementById('detailSwapInfoPartner').textContent = swapInfo.partner;
                     document.getElementById('detailSwapInfoChanged').textContent = `${swapInfo.changed_date} · ${swapInfo.changed_shift}`;
                     document.getElementById('detailSwapInfoReturn').textContent = `${swapInfo.return_date} · ${swapInfo.return_shift}`;
-                    document.getElementById('detailSwapInfoDebt').textContent = swapInfo.debt;
+                    const debtPill = document.getElementById('detailSwapInfoDebt');
+                    debtPill.textContent = swapInfo.debt;
+                    debtPill.className = 'tg-pill ' + (swapInfo.is_pending
+                        ? (day.shift?.swap_direction === 'i_owe' ? 'tg-pill-danger' : 'tg-pill-warning')
+                        : 'tg-pill-success');
+
+                    const jumpBtn = document.getElementById('detailSwapJumpPrimaryBtn');
+                    if (jumpBtn) {
+                        const isChildSwapDay = !day.shift?.swap_is_primary && Boolean(swapInfo.primary_date);
+                        jumpBtn.classList.toggle('d-none', !isChildSwapDay);
+                        if (isChildSwapDay) {
+                            jumpBtn.textContent = `Editar cambio desde el día libre (${swapInfo.primary_date_label})`;
+                            jumpBtn.onclick = () => {
+                                if (daysMap.has(swapInfo.primary_date)) {
+                                    window.mdSelectDay(swapInfo.primary_date, 'detail');
+                                } else {
+                                    navigateToMonthDay(swapInfo.primary_date);
+                                }
+                            };
+                        }
+                    }
                 }
             };
 

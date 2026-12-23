@@ -1,8 +1,17 @@
+@php
+    $reportTitle = match ($report['status'] ?? 'all') {
+        'owed_to_me' => 'Informe: Quién me debe turnos',
+        'i_owe' => 'Informe: A quién le debo turnos',
+        'pending' => 'Informe de Turnos Cambiados Pendientes',
+        'settled' => 'Informe de Turnos Cambiados Devueltos',
+        default => 'Informe de Turnos Cambiados',
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Informe de Turnos Cambiados — Turnoges</title>
+    <title>{{ $reportTitle }} — Turnoges</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 10.5px; color: #1F2A44; margin: 0; }
         .header { border-bottom: 3px solid #1F2A44; padding-bottom: 10px; margin-bottom: 14px; }
@@ -18,7 +27,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="brand">Turnoges · Informe de Turnos Cambiados ({{ $report['year'] }})</div>
+        <div class="brand">Turnoges · {{ $reportTitle }} ({{ $report['year'] }})</div>
         <div class="sub">
             Persona: <strong>{{ $user->name }}</strong> ({{ $user->email }}) ·
             Me deben: <strong>{{ $report['owedToMeCount'] }}</strong> ·

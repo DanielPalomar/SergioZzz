@@ -506,6 +506,17 @@ class CalendarController extends Controller
             && $swap->swap_return_date === null
             && $swap->swap_direction !== 'settled';
 
+        $swapRole = null;
+        if ($swap !== null) {
+            if ($shift->is_swap) {
+                $swapRole = 'libre';
+            } elseif ($swap->swap_return_date?->toDateString() === $shift->date->toDateString()) {
+                $swapRole = 'devolucion';
+            } else {
+                $swapRole = 'cambiado';
+            }
+        }
+
         return [
             'id' => $shift->id,
             'date' => $shift->date->toDateString(),
@@ -519,6 +530,8 @@ class CalendarController extends Controller
             'hours' => $shift->hours,
             'is_swap' => $swap !== null,
             'swap_is_primary' => (bool) $shift->is_swap,
+            'swap_role' => $swapRole,
+            'swap_primary_date' => $swap?->date?->toDateString() ?? '',
             'swap_partner_name' => $partnerName,
             'swap_original_date' => $swap?->swap_original_date?->toDateString() ?? '',
             'swap_original_shift_type' => $changedShift?->shift_type->value ?? '',
@@ -528,15 +541,18 @@ class CalendarController extends Controller
             'swap_settled' => (bool) ($swap?->swap_settled ?? false),
             'swap_info' => $swap ? [
                 'partner' => $partnerName ?: 'Sin indicar',
+                'primary_date' => $swap->date->toDateString(),
+                'primary_date_label' => $swap->date->format('d/m/Y'),
                 'changed_date' => $swap->swap_original_date?->format('d/m/Y') ?? 'Sin fecha',
                 'changed_shift' => $changedShift?->shift_type->label() ?? 'Sin turno asignado',
-                'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Sin fecha',
-                'return_shift' => $returnShift?->shift_type->label() ?? 'Sin turno asignado',
+                'return_date' => $swap->swap_return_date?->format('d/m/Y') ?? 'Pendiente',
+                'return_shift' => $returnShift?->shift_type->label() ?? ($isPending ? 'Sin asignar' : 'Saldado'),
+                'is_pending' => $isPending,
                 'debt' => $isPending
                     ? ($swap->swap_direction === 'i_owe'
                         ? 'Debes un turno a '.($partnerName ?: 'tu compañero/a')
                         : ($partnerName ?: 'Tu compañero/a').' te debe un turno')
-                    : 'Devuelto o saldado',
+                    : 'Cambio devuelto',
             ] : null,
             'notes' => $shift->notes ?? '',
         ];
